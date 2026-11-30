@@ -215,6 +215,11 @@ function livroRacaoInicial(){
     M:mk(3904,d=>d<7?400:434,{3:4810,10:2560,21:2500,25:2500},()=>'Macho')
   };
 }
+const ESCALA_SB={v:3,minPorDia:3,regra:'6x1',
+  func:['Valmir','Cleci','Vilmar','Neuza','Bruna','Cledimar','Marcos'],
+  folgas:{'2026-11':{Valmir:[30],Cleci:[30]},'2026-12':{Valmir:[4,10,16,21,25,27],Cleci:[4,10,16,21,25,27],Vilmar:[6,11,17,23,29],Neuza:[29],Bruna:[1,7,13,19,25,30],Cledimar:[1,7,13,19,25,30],Marcos:[2,8,14,20,26]}},
+  ferias:{Neuza:['2026-12-01','2026-12-23']},
+  obs:'Natal (25/12): trabalham Vilmar, Neuza, Marcos e 1 coringa. Ano Novo (01/01): trabalham Valmir, Cleci, Bruna e Cledimar. Feriado trabalhado é pago. Bruna e Cledimar: no dia da folga, passam só para tratar as aves.'};
 function seed(){
   return {
     granjaAtual:'sb',
@@ -255,7 +260,7 @@ function seed(){
       {data:'2026-11-29',granja:'sb',galpao:'a60',enviado:true,antF:7703,antM:711,romaneio:true,camaCol:[10,14,22,35,40,42,33],
        coletas:[{cx:4,B:150,C:46,def:8,dcama:3,trinc:5,queb:4},{cx:4,super:6,peq:4,trinc:6,queb:4},{cx:3,trinc:4,queb:3},{cx:4,trinc:4,queb:2},{cx:5,av:150,trinc:5,queb:3}],
        mortBox:{F:[0,0,0,0,0,0,0,0],M:[0,0,0,0,0,0,0,0]}}],
-    escala:{minPorDia:3, regra:'6x1', func:['Ana','Bruno','Carla','Davi','Edson','Fátima']}
+    escala:JSON.parse(JSON.stringify(ESCALA_SB))
   };
 }
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -664,7 +669,11 @@ function folgaDia(i){ // índice do funcionário -> dia da semana da folga (0=do
   const n=S.escala.func.length; const offs=[1,2,3,4,5,6,0];
   return offs[i%7];
 }
+function migraEscala(){if(!S.escala||S.escala.v!==ESCALA_SB.v){S.escala=JSON.parse(JSON.stringify(ESCALA_SB));return true}return false}
+function deFerias(f,d){const r=(S.escala.ferias||{})[f];const x=isoL(d);return !!(r&&x>=r[0]&&x<=r[1])}
+function temEscala(d){return !!(S.escala.folgas&&S.escala.folgas[isoL(d).slice(0,7)])}
 function folgasDoDia(d){
+  if(S.escala.folgas){const m=S.escala.folgas[isoL(d).slice(0,7)];if(!m)return [];return S.escala.func.filter(f=>(m[f]||[]).includes(d.getDate()))}
   const semana=Math.floor((d-new Date(2026,0,4))/604800000); // gira um dia por semana
   return S.escala.func.filter((f,i)=>((folgaDia(i)+semana)%7+7)%7===d.getDay());
 }
@@ -674,19 +683,24 @@ function vFolga(){
   let h='<h1>Escala de folga</h1>';
   if(folgaPessoa===null) folgaPessoa=0;
   // próxima folga
-  let prox=null; for(let k=0;k<14;k++){const d=new Date(today);d.setDate(d.getDate()+k); if(folgasDoDia(d).includes(fs[folgaPessoa])){prox=d;break}}
+  let prox=null; for(let k=0;k<45;k++){const d=new Date(today);d.setDate(d.getDate()+k); if(folgasDoDia(d).includes(fs[folgaPessoa])){prox=d;break}}
   h+='<div class="card"><h3>Quando é a minha folga?</h3><div class="seg" role="group" aria-label="Funcionário">'+fs.map((f,i)=>'<button data-pessoa="'+i+'" aria-pressed="'+(i===folgaPessoa)+'">'+f+'</button>').join('')+'</div>';
-  if(prox){const dd=Math.round((prox-today)/864e5);h+='<div class="me"><span class="av" style="width:56px;height:56px;font-size:1.4rem;background:'+COR_AV[folgaPessoa%8]+'">'+fs[folgaPessoa][0]+'</span><div><div class="bigday">'+(dd===0?'HOJE':dd===1?'Amanhã':prox.toLocaleDateString('pt-BR',{weekday:'long'}))+'</div><div class="muted">'+prox.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+(dd>1?' · daqui a '+dd+' dias':'')+'</div></div></div>'}
+  if(deFerias(fs[folgaPessoa],today)) h+='<div class="alert ok">'+I.cal+'<span>'+fs[folgaPessoa]+' está de férias até '+ddmm(S.escala.ferias[fs[folgaPessoa]][1])+'.</span></div>';
+  else if(prox){const dd=Math.round((prox-today)/864e5);h+='<div class="me"><span class="av" style="width:56px;height:56px;font-size:1.4rem;background:'+COR_AV[folgaPessoa%8]+'">'+fs[folgaPessoa][0]+'</span><div><div class="bigday">'+(dd===0?'HOJE':dd===1?'Amanhã':prox.toLocaleDateString('pt-BR',{weekday:'long'}))+'</div><div class="muted">'+prox.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+(dd>1?' · daqui a '+dd+' dias':'')+'</div></div></div>'}
   h+='</div>';
   h+='<h2>Próximos 14 dias</h2><div class="week">';
   for(let k=0;k<14;k++){
     const d=new Date(today); d.setDate(d.getDate()+k);
-    const off=folgasDoDia(d), trab=fs.length-off.length, falta=trab<S.escala.minPorDia;
+    const off=folgasDoDia(d), fer=fs.filter(f=>deFerias(f,d)), trab=fs.length-off.length-fer.filter(f=>!off.includes(f)).length, falta=temEscala(d)&&trab<S.escala.minPorDia;
     h+='<div class="day'+(k===0?' today':'')+'"><span class="d">'+d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+'<small>'+d.getDate()+'/'+(d.getMonth()+1)+'</small></span><span class="chips">'+
-      (off.length?off.map(f=>{const i=fs.indexOf(f);return '<span class="chip"><span class="av" style="background:'+COR_AV[i%8]+'">'+f[0]+'</span>'+f+'</span>'}).join(''):'<span class="muted">Todos trabalham</span>')+
+      (!temEscala(d)?'<span class="muted">Escala ainda não feita</span>':off.length?off.map(f=>{const i=fs.indexOf(f);return '<span class="chip"><span class="av" style="background:'+COR_AV[i%8]+'">'+f[0]+'</span>'+f+'</span>'}).join(''):'<span class="muted">Todos trabalham</span>')+(temEscala(d)&&d.getDay()===0?'':'')+
       (falta?'<span class="pill bad">Falta gente</span>':'')+'</span></div>';
   }
-  h+='</div><p class="muted" style="font-size:.88rem">Regra de exemplo: '+S.escala.regra+' (uma folga por semana), o dia da folga anda um dia a cada semana para todos terem domingo. Mínimo de '+S.escala.minPorDia+' pessoas trabalhando por dia.</p>';
+  h+='</div>';
+  const fer=Object.keys(S.escala.ferias||{}).filter(f=>deFerias(f,today)||isoL(today)<S.escala.ferias[f][0]);
+  if(fer.length) h+='<div class="alert warn" style="font-size:.9rem">'+I.cal+'<span>'+fer.map(f=>f+' de férias de '+ddmm(S.escala.ferias[f][0])+' a '+ddmm(S.escala.ferias[f][1])).join('. ')+'.</span></div>';
+  if(S.escala.obs) h+='<p class="muted" style="font-size:.88rem">'+S.escala.obs+'</p>';
+  h+='<p class="muted" style="font-size:.88rem">Regime '+S.escala.regra+': no máximo 6 dias seguidos. Casais folgam juntos.</p>';
   return h;
 }
 
@@ -775,6 +789,7 @@ document.addEventListener('change',e=>{if(e.target.id==='fotoInput'&&e.target.fi
   if(e.target.dataset&&e.target.dataset.fsel){fotoEstado.dias[+e.target.dataset.fsel]._sel=e.target.checked;return}
   if(e.target.dataset&&e.target.dataset.fcell){const [i,k]=e.target.dataset.fcell.split(':');const v=e.target.value.trim();fotoEstado.dias[+i][k]=v===''?null:+v;render();return}if(e.target.dataset&&e.target.dataset.rt){formR[e.target.dataset.rt].tipo=e.target.value;return}if(e.target.dataset&&e.target.dataset.rk){render();return}if(e.target.id==='selGranja'){S.granjaAtual=e.target.value;livroGalpao=null;nivelAberto=null;save();render()}});
 S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});
+if(migraEscala())saveLocal();
 /* ===== Aparelho (de quem é este celular) ===== */
 const APAR_KEY='granjas-aparelho';
 let APAR=null; try{APAR=JSON.parse(localStorage.getItem(APAR_KEY))}catch(e){APAR=null}
@@ -832,7 +847,7 @@ async function pull(){
     const pend=!SY.first&&loc!==undefined&&SY.h[row.id]!==undefined&&SY.h[row.id]!==locH;
     if(!pend){if(locH!==remH){aplica(row.id,row.dados);mudou=true}SY.h[row.id]=remH}
     if(!SY.last||row.atualizado>SY.last) SY.last=row.atualizado});
-  SY.first=false; saveSY(); if(mudou){S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});saveLocal()} return mudou}
+  SY.first=false; saveSY(); if(migraEscala())mudou=true; if(mudou){S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});saveLocal()} return mudou}
 async function push(){
   if(SY.first) return; const u=unidades(), rows=[];
   for(const id in u){const h=canon(u[id]); if(SY.h[id]!==h) rows.push({id,dados:JSON.parse(h)})}
