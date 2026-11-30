@@ -879,7 +879,9 @@ function syncBox(){
 }
 setInterval(()=>syncAgora(false),60000);
 addEventListener('online',()=>syncAgora(false));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAgora(false)});
+function diaMudou(){const n=new Date();n.setHours(0,0,0,0);return n.getTime()!==today.getTime()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(diaMudou()){location.reload();return}syncAgora(false)}});
+setInterval(()=>{if(diaMudou()&&!coletaForm)location.reload()},300000);
 syncAgora(false);
 render();
 })();
