@@ -235,11 +235,11 @@ function seed(){
           {id:'a60',nome:'Aviário 60',femeas:7709,machos:711,alojF:8285,gF:166,gM:135,gadMA:136,gadMB:144,gadF:158}],
          grupos:[{id:'frente',nome:'Silos da frente',galpoes:['a57','a58']},{id:'fundo',nome:'Silos do fundo',galpoes:['a59','a60']}],
          silos:[
-          {id:'s1',nome:'Fêmeas',tipo:'F',cap:11500,estoque:9500,grupo:'frente'},
-          {id:'s2',nome:'Machos',tipo:'M',cap:5000,estoque:1500,grupo:'frente'},
-          {id:'s3',nome:'Fêmeas 1',tipo:'F',cap:8500,estoque:6500,grupo:'fundo'},
-          {id:'s4',nome:'Fêmeas 2',tipo:'F',cap:8500,estoque:6000,grupo:'fundo'},
-          {id:'s5',nome:'Machos',tipo:'M',cap:8500,estoque:1200,grupo:'fundo'}]
+          {id:'s1',nome:'Fêmea silo 1',tipo:'F',cap:11500,estoque:9500,grupo:'frente'},
+          {id:'s2',nome:'Macho silo 1',tipo:'M',cap:5000,estoque:1500,grupo:'frente'},
+          {id:'s3',nome:'Fêmea silo 2',tipo:'F',cap:8500,estoque:6500,grupo:'fundo'},
+          {id:'s4',nome:'Fêmea silo 3',tipo:'F',cap:8500,estoque:6000,grupo:'fundo'},
+          {id:'s5',nome:'Macho silo 2',tipo:'M',cap:8500,estoque:1200,grupo:'fundo'}]
         }]},
       {id:'nsc',nome:'Granja N. Sra. do Carmo',tipo:'Recria',ativa:false,nucleos:[
         {id:'nsc-n1',nome:'Núcleo 1',galpoes:[]},{id:'nsc-n2',nome:'Núcleo 2',galpoes:[]}]}
@@ -675,6 +675,8 @@ function folgaDia(i){ // índice do funcionário -> dia da semana da folga (0=do
   const n=S.escala.func.length; const offs=[1,2,3,4,5,6,0];
   return offs[i%7];
 }
+const NOMES_SILO_SB={s1:'Fêmea silo 1',s2:'Macho silo 1',s3:'Fêmea silo 2',s4:'Fêmea silo 3',s5:'Macho silo 2'};
+function migraSilos(){let m=false;const g=S.granjas.find(x=>x.id==='sb');if(g)g.nucleos.forEach(n=>(n.silos||[]).forEach(x=>{const nm=NOMES_SILO_SB[x.id];if(nm&&x.nome!==nm){x.nome=nm;m=true}}));return m}
 function migraEscala(){if(!S.escala||S.escala.v!==ESCALA_SB.v){S.escala=JSON.parse(JSON.stringify(ESCALA_SB));return true}return false}
 function deFerias(f,d){const r=(S.escala.ferias||{})[f];const x=isoL(d);return !!(r&&x>=r[0]&&x<=r[1])}
 function temEscala(d){return !!(S.escala.folgas&&S.escala.folgas[isoL(d).slice(0,7)])}
@@ -802,7 +804,7 @@ if(e.target.id==='fotoInput'&&e.target.files&&e.target.files[0]){lerFoto(e.targe
   if(e.target.dataset&&e.target.dataset.fsel){fotoEstado.dias[+e.target.dataset.fsel]._sel=e.target.checked;return}
   if(e.target.dataset&&e.target.dataset.fcell){const [i,k]=e.target.dataset.fcell.split(':');const v=e.target.value.trim();fotoEstado.dias[+i][k]=v===''?null:+v;render();return}if(e.target.dataset&&e.target.dataset.rt){formR[e.target.dataset.rt].tipo=e.target.value;return}if(e.target.dataset&&e.target.dataset.rk){render();return}if(e.target.id==='selGranja'){S.granjaAtual=e.target.value;livroGalpao=null;nivelAberto=null;save();render()}});
 S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});
-if(migraEscala())saveLocal();
+if(migraEscala()|migraSilos())saveLocal();
 /* ===== Aparelho (de quem é este celular) ===== */
 const APAR_KEY='granjas-aparelho';
 let APAR=null; try{APAR=JSON.parse(localStorage.getItem(APAR_KEY))}catch(e){APAR=null}
@@ -860,7 +862,7 @@ async function pull(){
     const pend=!SY.first&&loc!==undefined&&SY.h[row.id]!==undefined&&SY.h[row.id]!==locH;
     if(!pend){if(locH!==remH){aplica(row.id,row.dados);mudou=true}SY.h[row.id]=remH}
     if(!SY.last||row.atualizado>SY.last) SY.last=row.atualizado});
-  SY.first=false; saveSY(); if(migraEscala())mudou=true; if(mudou){S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});saveLocal()} return mudou}
+  SY.first=false; saveSY(); if(migraEscala()|migraSilos())mudou=true; if(mudou){S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});saveLocal()} return mudou}
 async function push(){
   if(SY.first) return; const u=unidades(), rows=[];
   for(const id in u){const h=canon(u[id]); if(SY.h[id]!==h) rows.push({id,dados:JSON.parse(h)})}
