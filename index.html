@@ -483,9 +483,10 @@ function vLivro(){
   if(!livroGalpao||!gs.some(g=>g.id===livroGalpao)) livroGalpao=gs[0].id;
   const g=gs.find(x=>x.id===livroGalpao);
   let h='<h1>Livro do dia</h1><div class="seg" role="group" aria-label="Aviário">'+gs.map(x=>'<button data-galpao="'+x.id+'" aria-pressed="'+(x.id===g.id)+'">'+x.nome+'</button>').join('')+'</div>';
-  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio'],['folha','Folha para copiar']].concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
+  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio'],['rfoto','Foto'],['folha','Folha']].concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
   if(livroAba==='folha') return h+folhaSemana(g);
   if(livroAba==='foto') return h+vFoto(g);
+  if(livroAba==='rfoto') return h+vRomFoto();
   return h+vRomaneio(g);
   const l=livroAtual(g.id);
   h+='<div class="card"><h2>Ovos de hoje</h2><p class="muted" style="font-size:.88rem">Conte e lance. Ovos bons e enviados ao incubatório o app calcula.</p>'+CAMPOS_OVO.map(c=>counter(c[0],c[1],c[2],egg(c[3]),l[c[0]])).join('')+'</div>';
@@ -754,6 +755,9 @@ document.addEventListener('click',e=>{
   if(b.id==='copiar'){const t=document.getElementById('msgPedido');const ok=()=>toast('Mensagem copiada');const fb=()=>{t.select();toast('Texto selecionado. Toque em copiar')};try{navigator.clipboard.writeText(t.value).then(ok,fb)}catch(err){fb()}return}
   if(b.dataset.galpao){livroGalpao=b.dataset.galpao;coletaForm=null;render();return}
   if(b.dataset.diarom!==undefined){const k=+b.dataset.diarom;if(k===0)diaLivro=null;else{const d=dLocal(diaLivro||isoL(today));d.setDate(d.getDate()+k);diaLivro=d>=today?null:isoL(d)}coletaForm=null;render();return}
+  if(b.dataset.fotocod){const v=(document.getElementById('fotoCod').value||'').trim();if(!v){toast('Digite o código');return}try{localStorage.setItem(COD_KEY,v)}catch(e){}render();return}
+  if(b.dataset.rfdel){RF=RF.filter(x=>x.id!==b.dataset.rfdel);render();return}
+  if(b.dataset.rfsalvar){const it=RF.find(x=>x.id===b.dataset.rfsalvar);if(it)salvarRF(it);return}
   if(b.dataset.laba){livroAba=b.dataset.laba;render();return}
   if(b.id==='fotoParar'){fotoEstado.ctl&&fotoEstado.ctl.abort();return}
   if(b.id==='fotoSalvar'){salvarFoto(galpoes().find(x=>x.id===livroGalpao));return}
@@ -792,7 +796,9 @@ document.addEventListener('input',e=>{
   const k=ds.k; if(!k) return;
   const l=livroAtual(livroGalpao); l[k]=Math.max(0,+e.target.value||0); save(); updResumo();
 });
-document.addEventListener('change',e=>{if(e.target.id==='fotoInput'&&e.target.files&&e.target.files[0]){lerFoto(e.target.files[0],galpoes().find(x=>x.id===livroGalpao));return}
+document.addEventListener('change',e=>{if((e.target.id==='rfCam'||e.target.id==='rfGal')&&e.target.files){[...e.target.files].forEach(f=>lerRomaneio(f));e.target.value='';return}
+  if(e.target.dataset&&(e.target.dataset.rfgal||e.target.dataset.rfdata)){const it=RF.find(x=>x.id===(e.target.dataset.rfgal||e.target.dataset.rfdata));if(it){if(e.target.dataset.rfgal)it.galpao=e.target.value;else if(e.target.value)it.data=e.target.value;it.nome=galpoes().find(x=>x.id===it.galpao).nome+' · '+ddmm(it.data);render()}return}
+if(e.target.id==='fotoInput'&&e.target.files&&e.target.files[0]){lerFoto(e.target.files[0],galpoes().find(x=>x.id===livroGalpao));return}
   if(e.target.dataset&&e.target.dataset.fsel){fotoEstado.dias[+e.target.dataset.fsel]._sel=e.target.checked;return}
   if(e.target.dataset&&e.target.dataset.fcell){const [i,k]=e.target.dataset.fcell.split(':');const v=e.target.value.trim();fotoEstado.dias[+i][k]=v===''?null:+v;render();return}if(e.target.dataset&&e.target.dataset.rt){formR[e.target.dataset.rt].tipo=e.target.value;return}if(e.target.dataset&&e.target.dataset.rk){render();return}if(e.target.id==='selGranja'){S.granjaAtual=e.target.value;livroGalpao=null;nivelAberto=null;save();render()}});
 S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});
@@ -883,6 +889,68 @@ function syncBox(){
   else if(pend){cls='warn';txt='Enviando '+pend+' lançamento(s)...'}
   else if(e.quando) txt='Tudo enviado. Atualizado às '+e.quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
   return '<button id="syncBox" data-sync="1" class="alert '+cls+'" style="width:100%;text-align:left;font-size:.9rem">'+I.silo+'<span>'+txt+'</span></button>';
+}
+/* ===== Foto do romaneio (lida pelo Claude na função do Supabase) ===== */
+const FUNC_URL=SB_URL+'/functions/v1/ler-romaneio';
+const COD_KEY='granjas-foto-codigo';
+let RF=[]; // {id,nome,estado,leitura,galpao,data,erro}
+function codigoFoto(){try{return localStorage.getItem(COD_KEY)||''}catch(e){return ''}}
+function vRomFoto(){
+  let h='';
+  if(!codigoFoto()) return '<div class="card"><h2>Código das fotos</h2><p class="muted">Digite uma vez o código que o Talles passou. Ele fica guardado neste celular.</p><div class="field"><label for="fotoCod">Código</label><input id="fotoCod" autocomplete="off"></div><button class="primary" data-fotocod="1">Guardar código</button></div>';
+  h+='<div class="card"><h2>Foto do romaneio</h2><p class="muted">Tire uma foto de cada romaneio, com a folha inteira aparecendo e boa luz. O app lê e mostra para você conferir antes de salvar.</p>'+
+    '<label class="primary" style="display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer">'+I.book+' Tirar foto<input id="rfCam" type="file" accept="image/*" capture="environment" hidden></label>'+
+    '<label class="ghost" style="display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin-top:8px">Escolher fotos da galeria<input id="rfGal" type="file" accept="image/*" multiple hidden></label></div>';
+  RF.forEach(it=>{h+=cardRF(it)});
+  return h;
+}
+function totLeitura(L){const l={coletas:L.coletas};return somaRom(l)}
+function cardRF(it){
+  if(it.estado==='lendo') return '<div class="card"><b>Lendo '+esc(it.nome)+'...</b><p class="muted">Leva uns 30 segundos. Pode tirar a próxima foto enquanto isso.</p></div>';
+  if(it.estado==='erro') return '<div class="card"><b>Não consegui ler '+esc(it.nome)+'</b><p class="muted">'+esc(it.erro)+'</p><button class="ghost" data-rfdel="'+it.id+'">Fechar</button></div>';
+  if(it.estado==='salvo') return '<div class="alert ok">'+I.book+'<span>'+esc(it.msg)+'</span></div>';
+  const L=it.leitura, t=totLeitura(L), e=L.escrito||{}, mf=(L.mortBox.F||[]).reduce((a,v)=>a+(+v||0),0), mm=(L.mortBox.M||[]).reduce((a,v)=>a+(+v||0),0), cama=(L.camaCol||[]).reduce((a,v)=>a+(+v||0),0);
+  const lin=(n,v,w)=>'<tr><td>'+n+'</td><td class="num"><b>'+fmt(v)+'</b></td><td class="num">'+(w?(Math.abs(w-v)<1?'<span style="color:var(--ok)">✓ '+fmt(w)+'</span>':'<span style="color:var(--bad)">⚠ '+fmt(w)+'</span>'):'')+'</td></tr>';
+  let h='<div class="card"><h2>'+esc(it.nome)+'</h2><div class="grid2"><div class="field"><label>Aviário</label><select data-rfgal="'+it.id+'">'+galpoes().map(g=>'<option value="'+g.id+'"'+(g.id===it.galpao?' selected':'')+'>'+g.nome+'</option>').join('')+'</select></div><div class="field"><label>Data</label><input type="date" data-rfdata="'+it.id+'" value="'+it.data+'"></div></div>';
+  h+='<table class="tbl"><thead><tr><th></th><th>App somou</th><th>Na folha</th></tr></thead><tbody>'+
+    lin('Ovos bons (A) <small class="muted">'+cxTxt(t.A)+'</small>',t.A,e.A)+lin('Lixados (B)',t.B,e.B)+lin('Lavados (C)',t.C,e.C)+lin('Incubáveis',t.inc,e.incubaveis)+lin('Comerciais',t.com,e.comerciais)+lin('Trincados',t.trinc,e.trinc)+lin('Quebrados',t.queb,e.queb)+lin('<b>Total produzido</b>',t.total,e.total)+
+    '</tbody></table><p class="muted" style="font-size:.9rem">'+L.coletas.length+' coleta(s) · mortes: '+mf+' fêmea(s), '+mm+' macho(s) · cama: '+fmt(cama)+(e.postura?' · postura na folha: '+String(e.postura).replace('.',',')+'%':'')+'</p>';
+  if((L.duvidas||[]).length) h+='<div class="alert warn" style="font-size:.9rem;display:block"><b>Conferir:</b><ul style="margin:.3rem 0 0 1rem;padding:0">'+L.duvidas.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul></div>';
+  const ja=livroDe(it.galpao,it.data);
+  if(ja&&ja.coletas&&ja.coletas.length) h+='<p class="muted" style="font-size:.88rem">Já tem romaneio desse aviário nesse dia. Ao salvar, ele será trocado por este.</p>';
+  h+='<button class="primary" data-rfsalvar="'+it.id+'">Salvar no romaneio</button><button class="ghost" data-rfdel="'+it.id+'">Descartar</button><p class="muted" style="font-size:.85rem">Depois de salvar, dá para corrigir qualquer número em Romaneio, voltando ao dia com as setas.</p></div>';
+  return h;
+}
+function comprime(file){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const M=2200,s=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=()=>ko(new Error('Não consegui abrir a imagem'));img.src=URL.createObjectURL(file)})}
+async function lerRomaneio(file){
+  const it={id:'f'+Date.now()+Math.random().toString(36).slice(2,6),nome:'Foto '+(RF.length+1),estado:'lendo'};RF.unshift(it);render();
+  try{
+    const b64=await comprime(file);
+    const r=await fetch(FUNC_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,'x-codigo':codigoFoto()},body:JSON.stringify({imagem:b64,tipo:'image/jpeg'})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401&&j.erro==='codigo'){try{localStorage.removeItem(COD_KEY)}catch(e){}throw new Error('Código errado. Digite de novo.')}
+    if(!r.ok||!j.ok) throw new Error(j.erro||('Erro '+r.status));
+    const L=j.leitura; L.coletas=L.coletas||[]; L.mortBox=L.mortBox||{F:[],M:[]};
+    const g=galpoes().find(x=>x.nome.replace(/\D/g,'')===String(L.aviario||'').replace(/\D/g,''));
+    Object.assign(it,{estado:'ok',leitura:L,galpao:g?g.id:(livroGalpao||galpoes()[0].id),data:/^\d{4}-\d{2}-\d{2}$/.test(L.data||'')&&L.data<=isoL(today)?L.data:isoL(today)});
+    it.nome='Aviário '+(g?g.nome.replace('Aviário ',''):'?')+' · '+ddmm(it.data);
+  }catch(e){Object.assign(it,{estado:'erro',erro:(navigator.onLine?'':'Sem internet. ')+(e&&e.message||e)})}
+  render();
+}
+function salvarRF(it){
+  const L=it.leitura,g=galpoes().find(x=>x.id===it.galpao);
+  let l=livroDe(it.galpao,it.data);
+  if(!l){const ant=S.livros.filter(x=>x.granja===S.granjaAtual&&x.galpao===it.galpao&&x.data<it.data).sort((a,b)=>a.data<b.data?-1:1).pop();
+    const c=ant?calcDia(ant):null;
+    l={data:it.data,granja:S.granjaAtual,galpao:it.galpao,antF:c?c.saldoF:g.femeas,antM:c?c.saldoM:g.machos};
+    CAMPOS_OVO.concat(CAMPOS_AVE).forEach(k=>l[k[0]]=0);S.livros.push(l)}
+  const pad=a=>Array.from({length:8},(_,i)=>+((a||[])[i])||0);
+  l.coletas=L.coletas.map(c=>{const o={};Object.keys(c).forEach(k=>{if(+c[k])o[k]=+c[k]});return o});
+  l.mortBox={F:pad(L.mortBox.F),M:pad(L.mortBox.M)};
+  if((L.camaCol||[]).some(v=>+v))l.camaCol=L.camaCol.map(Number).filter(v=>v);else delete l.camaCol;
+  l.romaneio=true;l.enviado=true;l.daFoto=true;aplicaRom(l);
+  if(!S.livros.some(x=>x.granja===l.granja&&x.galpao===l.galpao&&x.data>l.data)){const c=calcDia(l);g.femeas=c.saldoF;g.machos=c.saldoM}
+  save();Object.assign(it,{estado:'salvo',msg:g.nome+', '+ddmm(it.data)+': salvo. '+fmt(calcDia(l).p)+' ovos, postura '+fmt1(calcDia(l).postura)+'%.'});render();
 }
 setInterval(()=>syncAgora(false),60000);
 addEventListener('online',()=>syncAgora(false));
