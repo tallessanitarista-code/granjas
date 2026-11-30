@@ -215,9 +215,9 @@ function livroRacaoInicial(){
     M:mk(3904,d=>d<7?400:434,{3:4810,10:2560,21:2500,25:2500},()=>'Macho')
   };
 }
-const ESCALA_SB={v:3,minPorDia:3,regra:'6x1',
+const ESCALA_SB={v:4,minPorDia:3,regra:'6x1 em dezembro (máx. 6 dias seguidos); 4x2 a partir de janeiro (4 dias de trabalho e 2 de folga)',
   func:['Valmir','Cleci','Vilmar','Neuza','Bruna','Cledimar','Marcos'],
-  folgas:{'2026-11':{Valmir:[30],Cleci:[30]},'2026-12':{Valmir:[4,10,16,21,25,27],Cleci:[4,10,16,21,25,27],Vilmar:[6,11,17,23,29],Neuza:[29],Bruna:[1,7,13,19,25,30],Cledimar:[1,7,13,19,25,30],Marcos:[2,8,14,20,26]}},
+  folgas:{'2026-11':{Valmir:[30],Cleci:[30]},'2026-12':{Valmir:[4,10,16,21,25,27],Cleci:[4,10,16,21,25,27],Vilmar:[6,11,17,23,29],Neuza:[29],Bruna:[1,7,13,19,25,30],Cledimar:[1,7,13,19,25,30],Marcos:[2,8,14,20,26]},'2027-01':{Valmir:[3,4,9,10,15,16,21,22,27,28],Cleci:[3,4,9,10,15,16,21,22,27,28],Vilmar:[1,2,7,8,13,14,19,20,25,26,31],Neuza:[1,2,7,8,13,14,19,20,25,26,31],Marcos:[1,2,7,8,13,14,19,20,25,26,31],Bruna:[5,6,11,12,17,18,23,24,29,30],Cledimar:[5,6,11,12,17,18,23,24,29,30]}},
   ferias:{Neuza:['2026-12-01','2026-12-23']},
   obs:'Natal (25/12): trabalham Vilmar, Neuza, Marcos e 1 coringa. Ano Novo (01/01): trabalham Valmir, Cleci, Bruna e Cledimar. Feriado trabalhado é pago. Bruna e Cledimar: no dia da folga, passam só para tratar as aves.'};
 function seed(){
@@ -700,7 +700,7 @@ function vFolga(){
   const fer=Object.keys(S.escala.ferias||{}).filter(f=>deFerias(f,today)||isoL(today)<S.escala.ferias[f][0]);
   if(fer.length) h+='<div class="alert warn" style="font-size:.9rem">'+I.cal+'<span>'+fer.map(f=>f+' de férias de '+ddmm(S.escala.ferias[f][0])+' a '+ddmm(S.escala.ferias[f][1])).join('. ')+'.</span></div>';
   if(S.escala.obs) h+='<p class="muted" style="font-size:.88rem">'+S.escala.obs+'</p>';
-  h+='<p class="muted" style="font-size:.88rem">Regime '+S.escala.regra+': no máximo 6 dias seguidos. Casais folgam juntos.</p>';
+  h+='<p class="muted" style="font-size:.88rem">Regime: '+S.escala.regra+'. Casais folgam juntos.</p>';
   return h;
 }
 
