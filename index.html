@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6b4f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Granja São Brás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Layout: app de uma coluna para celular, abas grandes embaixo, cartões só onde há ação */
+:root{
+  --bg:#eef2ef; --surface:#ffffff; --ink:#18302a; --muted:#5b6f68; --line:#d4ddd8;
+  --brand:#1f6b52; --brand-ink:#ffffff; --yolk:#f2a516; --yolk-soft:#fdf0d2;
+  --ok:#2e8b57; --ok-soft:#dff1e6; --warn:#c77700; --warn-soft:#fdecc8; --bad:#c0392b; --bad-soft:#f9dcd8;
+  --female:#b8467a; --female-soft:#f6e1ec; --male:#2f6fb3; --male-soft:#dfeaf7;
+  --shell:#f6e7cf; --shell-line:#c9a77a;
+  --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1916; --surface:#17241f; --ink:#e6efe9; --muted:#9db1a9; --line:#2b3c35;
+  --brand:#3fa77f; --brand-ink:#08130f; --yolk:#f5b638; --yolk-soft:#3a2d10;
+  --ok:#57c08a; --ok-soft:#173326; --warn:#f0a43a; --warn-soft:#3b2a0e; --bad:#ef6f5e; --bad-soft:#3d1a16;
+  --female:#e27aa9; --female-soft:#3a1c2b; --male:#6aa6e6; --male-soft:#172a3f;
+  --shell:#e9d6b6; --shell-line:#a5845a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1916; --surface:#17241f; --ink:#e6efe9; --muted:#9db1a9; --line:#2b3c35;
+  --brand:#3fa77f; --brand-ink:#08130f; --yolk:#f5b638; --yolk-soft:#3a2d10;
+  --ok:#57c08a; --ok-soft:#173326; --warn:#f0a43a; --warn-soft:#3b2a0e; --bad:#ef6f5e; --bad-soft:#3d1a16;
+  --female:#e27aa9; --female-soft:#3a1c2b; --male:#6aa6e6; --male-soft:#172a3f;
+  --shell:#e9d6b6; --shell-line:#a5845a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(96px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:1.6rem} h2{font-size:1.35rem} h3{font-size:1.1rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--yolk-soft);color:var(--ink)}
+
+/* topo */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+.farm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.farm select{font:inherit;font-family:var(--f-display);font-weight:800;font-size:1.25rem;background:transparent;border:0;color:var(--ink);padding:0;max-width:100%}
+.date{font-size:.9rem;color:var(--muted)}
+.demo{font-size:.85rem;background:var(--yolk-soft);border-radius:12px;padding:10px 12px}
+
+/* cartões e botões */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.big-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;background:var(--surface);border:1px solid var(--line);min-height:84px}
+.big-btn .ico{flex:0 0 56px;height:56px;border-radius:14px;display:grid;place-items:center}
+.big-btn .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.big-btn .t{font-family:var(--f-display);font-weight:800;font-size:1.2rem}
+.big-btn .s{font-size:.92rem;color:var(--muted)}
+.primary{border:0;border-radius:16px;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:1.1rem;padding:16px;min-height:60px;width:100%}
+.ghost{border:2px solid var(--line);border-radius:14px;background:transparent;padding:10px 14px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* alerta */
+.alert{display:flex;gap:12px;align-items:center;border-radius:16px;padding:14px;font-weight:700}
+.alert.bad{background:var(--bad-soft);color:var(--ink);border:2px solid var(--bad)}
+.alert.warn{background:var(--warn-soft);border:2px solid var(--warn)}
+.alert.ok{background:var(--ok-soft);border:2px solid var(--ok)}
+.dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px}
+
+/* silos */
+.silos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.silo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 10px}
+.silo.F{border-top:6px solid var(--female)} .silo.M{border-top:6px solid var(--male)}
+.silo .who{font-family:var(--f-display);font-weight:800;font-size:1.05rem}
+.silo .days{font-family:var(--f-display);font-weight:800;font-size:1.6rem;line-height:1}
+.pill{font-size:.85rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lvl{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700}
+.lvl[aria-pressed="true"]{border-color:var(--brand);background:var(--ok-soft)}
+
+/* livro */
+.counter{display:grid;grid-template-columns:48px 1fr;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.counter:last-child{border-bottom:0}
+.counter .lab{display:flex;flex-direction:column;min-width:0}
+.counter .lab b{font-size:1.02rem}
+.counter .lab small{color:var(--muted);font-size:.82rem}
+.step{grid-column:1/-1;display:grid;grid-template-columns:56px 1fr 56px;gap:8px}
+.step button{height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:1.5rem;font-weight:700;line-height:1}
+.step input{width:100%;min-width:0;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-align:center;font:inherit;font-weight:700;font-size:1.15rem}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.total .n{font-family:var(--f-display);font-weight:800;font-size:2.4rem;line-height:1}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 56px;gap:8px;align-items:center;font-size:.88rem}
+.bar .tr{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
+.bar .fi{height:100%;border-radius:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.4rem;line-height:1.1}
+.kpi span{font-size:.78rem;color:var(--muted)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.seg button{flex:0 0 auto;border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+
+/* escala */
+.week{display:flex;flex-direction:column;gap:6px}
+.day{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.day.today{border:2px solid var(--yolk)}
+.day .d{font-family:var(--f-display);font-weight:800;line-height:1.05}
+.day .d small{display:block;font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--yolk-soft);border-radius:99px;padding:4px 10px 4px 4px;font-size:.9rem;font-weight:700}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;color:#fff;font-weight:700}
+.me{display:flex;align-items:center;gap:14px}
+.me .bigday{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1}
+
+/* ajustes */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.85rem;font-weight:700;color:var(--muted)}
+.field input,.field select{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.q{display:flex;flex-direction:column;gap:8px;padding-left:20px;margin:0}
+
+/* abas */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav.tabs button{border:0;background:transparent;border-radius:14px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;color:var(--muted)}
+nav.tabs button[aria-current="page"]{background:var(--ok-soft);color:var(--brand)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
+textarea.msg{width:100%;min-height:150px;font:inherit;font-size:.95rem;border-radius:12px;border:2px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)}
+.tbl{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th{font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:2px solid var(--line)}
+.tbl td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child,.tbl td:nth-child(6),.tbl td:nth-child(7),.tbl th:nth-child(6),.tbl th:nth-child(7){text-align:left}
+.tbl tr.flag td{background:var(--warn-soft)}
+.tbl tr.aj td{background:var(--male-soft)}
+.tbl td.p{color:var(--bad);font-size:.72rem}
+.tbl tr.tot td{background:var(--yolk-soft);font-weight:700}
+.folha th,.folha td{border-right:1px solid var(--line)}
+.tbl input.cell{width:58px;font:inherit;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);text-align:right}
+label.primary{text-align:center}
+@media (prefers-reduced-motion:no-preference){.fill-anim{transition:height .5s ease}}
+@media (max-width:370px){.levels{grid-template-columns:repeat(3,1fr)}.bar{grid-template-columns:90px 1fr 48px}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap" id="app"></div>
+<nav class="tabs" aria-label="Menu"><div class="in" id="tabs"></div></nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+// ---------- ícones (SVG desenhado aqui) ----------
+const I = {
+  home:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  silo:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 7c0-2.5 12-2.5 12 0v9l-6 5-6-5z"/><path d="M6 11h12"/></svg>',
+  book:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>',
+  cal:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  gear:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  clock:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  truck:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 10h5l3 3v3h-8z"/><circle cx="6" cy="18" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/></svg>',
+  hen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 4c1-2 3-2 3 0 1-1 3 0 2 2l-1 1c4 1 7 4 7 8 0 4-3 6-7 6s-8-2-8-6c0-2 1-3 2-4L4 9l3-1c0-2 0-3 1-4z"/></svg>'
+};
+function egg(kind,size){
+  size=size||44;
+  const base='<path d="M22 3C13 3 6 17 6 27c0 9 7 15 16 15s16-6 16-15C38 17 31 3 22 3z" fill="var(--shell)" stroke="var(--shell-line)" stroke-width="2"/>';
+  let extra='';
+  if(kind==='crack') extra='<path d="M10 22l6 3 3-5 5 6 4-4 6 3" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>';
+  if(kind==='broken') return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 27c0 9 7 15 16 15s16-6 16-15l-5 3-4-5-5 5-4-5-5 5-4-5z" fill="var(--shell)" stroke="var(--shell-line)" stroke-width="2"/><path d="M12 6l4 6M30 4l-3 7M22 2v6" stroke="var(--muted)" stroke-width="2"/><ellipse cx="22" cy="21" rx="7" ry="5" fill="var(--yolk)"/></svg>';
+  if(kind==='dirty') extra='<circle cx="15" cy="24" r="3.5" fill="#7a5a3a"/><circle cx="27" cy="31" r="4.5" fill="#7a5a3a"/><circle cx="28" cy="18" r="2.2" fill="#7a5a3a"/>';
+  if(kind==='deform') return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" aria-hidden="true"><path d="M20 4C10 6 9 16 12 22c-6 6-5 18 8 19 12 1 18-6 16-15-1-5-5-6-6-10C29 9 26 3 20 4z" fill="var(--shell)" stroke="var(--shell-line)" stroke-width="2"/></svg>';
+  if(kind==='double') extra='<circle cx="17" cy="27" r="5.5" fill="var(--yolk)"/><circle cx="27" cy="27" r="5.5" fill="var(--yolk)"/>';
+  if(kind==='floor') extra='<path d="M2 40h40" stroke="var(--muted)" stroke-width="3"/><path d="M8 36l4-3M32 36l4-3M20 37l2-3" stroke="var(--yolk)" stroke-width="2"/>';
+  if(kind==='small') return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 14c-5 0-9 8-9 14 0 5 4 9 9 9s9-4 9-9c0-6-4-14-9-14z" fill="var(--shell)" stroke="var(--shell-line)" stroke-width="2"/></svg>';
+  if(kind==='discard') extra='<path d="M14 18l16 16M30 18L14 34" stroke="var(--bad)" stroke-width="3.5" stroke-linecap="round"/>';
+  if(kind==='sand') extra='<path d="M10 20h24M9 26h26M10 32h24" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3"/>';
+  if(kind==='wash') extra='<path d="M15 18c-2 3-3 5-3 6a3 3 0 006 0c0-1-1-3-3-6zM29 24c-2 3-3 5-3 6a3 3 0 006 0c0-1-1-3-3-6z" fill="var(--male)"/>';
+  if(kind==='total') extra='<text x="22" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" font-family="system-ui">Σ</text>';
+  if(kind==='good') extra='<path d="M14 25l6 6 11-12" fill="none" stroke="var(--ok)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 44 44" aria-hidden="true">'+base+extra+'</svg>';
+}
+function bird(color,x){return '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><g fill="'+color+'"><path d="M8 4c1-2 3-2 3 0 1-1 3 0 2 2l-1 1c4 1 7 4 7 8 0 4-3 6-7 6s-8-2-8-6c0-2 1-3 2-4L4 9l3-1c0-2 0-3 1-4z"/></g>'+(x?'<path d="M5 5l14 14M19 5L5 19" stroke="var(--bad)" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg>'}
+function siloSvg(pct,color,w){
+  w=w||84; const h=Math.round(w*1.45); pct=Math.max(0,Math.min(1,pct));
+  const top=14, bodyH=86, fillH=Math.round(bodyH*pct);
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 80 116" aria-hidden="true">'+
+   '<defs><clipPath id="c'+color.replace(/\W/g,'')+Math.round(pct*100)+'"><path d="M10 14q30-14 60 0v70l-30 24-30-24z"/></clipPath></defs>'+
+   '<g clip-path="url(#c'+color.replace(/\W/g,'')+Math.round(pct*100)+')"><rect x="0" y="0" width="80" height="116" fill="var(--bg)"/>'+
+   '<rect x="0" y="'+(top+bodyH-fillH+10)+'" width="80" height="'+(fillH+24)+'" fill="'+color+'" opacity=".85"/></g>'+
+   '<path d="M10 14q30-14 60 0v70l-30 24-30-24z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>'+
+   '<path d="M10 38h60M10 62h60" stroke="var(--ink)" stroke-width="1" opacity=".25"/></svg>';
+}
+
+// ---------- dados ----------
+const KEY='granjas-app-v1';
+// Padrão de postura (%) por semana de idade, lote 133026 (planilha do aviário 57)
+const PADRAO_POSTURA={25:5,26:23,27:53,28:74,29:80,30:83,31:84,32:83,33:82,34:81,35:80,36:79,37:78,38:77,39:76,40:75,41:74,42:73,43:72,44:71,45:70,46:69,47:67.95,48:66.9,49:65.85,50:64.8,51:63.75,52:62.7,53:61.65,54:60.6,55:59.55,56:58.5,57:57.45,58:56.4,59:55.35,60:54.3,61:53.25,62:52.2,63:51.5,64:50.1,65:49.05,66:48};
+const semanaLote=d=>24+Math.ceil((d-new Date(2026,4,20))/864e5/7);
+const today=new Date(); today.setHours(0,0,0,0);
+const iso=d=>d.toISOString().slice(0,10);
+function livroRacaoInicial(){
+  // Copiado do livro de controle de ração da granja (dias 1 a 28 de novembro). Contas refeitas pelo app.
+  const mk=(ini,consF,recs,tipoF)=>{const out=[];let est=ini;for(let d=1;d<=28;d++){const rec=recs[d]||0,cons=consF(d),atual=est+rec-cons;
+    out.push({d:'2026-11-'+String(d).padStart(2,'0'),ant:est,rec,cons,atual,tipo:tipoF(d),quem:'livro'});est=atual}return out};
+  return {
+    F:mk(26859,()=>5056,{3:14790,6:20230,10:15160,14:19940,18:20000,21:15000,25:15000,28:20000},d=>d<15?'Post 2':'Post 3'),
+    M:mk(3904,d=>d<7?400:434,{3:4810,10:2560,21:2500,25:2500},()=>'Macho')
+  };
+}
+function seed(){
+  return {
+    granjaAtual:'sb',
+    config:{prazoEntrega:2, margem:2, intervaloEntregas:3, gF:164, gM:141},
+    racao:livroRacaoInicial(),
+    pedidosEnviados:{},
+    granjas:[
+      {id:'sb',nome:'Granja São Brás',tipo:'Produção',ativa:true,nucleos:[
+        {id:'sb-n1',nome:'Núcleo único',galpoes:[
+          {id:'a57',nome:'Aviário 57',femeas:7702,machos:646,alojF:8285,gF:167,gM:158,gadMA:136,gadMB:147,gadF:158},
+          {id:'a58',nome:'Aviário 58',femeas:7723,machos:630,alojF:8285,gF:166,gM:135,gadMA:136,gadMB:144,gadF:158},
+          {id:'a59',nome:'Aviário 59',femeas:7684,machos:717,alojF:8285,gF:158,gM:135,gadMA:136,gadMB:144,gadF:158},
+          {id:'a60',nome:'Aviário 60',femeas:7709,machos:711,alojF:8285,gF:166,gM:135,gadMA:136,gadMB:144,gadF:158}],
+         grupos:[{id:'frente',nome:'Silos da frente',galpoes:['a57','a58']},{id:'fundo',nome:'Silos do fundo',galpoes:['a59','a60']}],
+         silos:[
+          {id:'s1',nome:'Fêmeas',tipo:'F',cap:11500,estoque:9500,grupo:'frente'},
+          {id:'s2',nome:'Machos',tipo:'M',cap:5000,estoque:1500,grupo:'frente'},
+          {id:'s3',nome:'Fêmeas 1',tipo:'F',cap:8500,estoque:6500,grupo:'fundo'},
+          {id:'s4',nome:'Fêmeas 2',tipo:'F',cap:8500,estoque:6000,grupo:'fundo'},
+          {id:'s5',nome:'Machos',tipo:'M',cap:8500,estoque:1200,grupo:'fundo'}]
+        }]},
+      {id:'nsc',nome:'Granja N. Sra. do Carmo',tipo:'Recria',ativa:false,nucleos:[
+        {id:'nsc-n1',nome:'Núcleo 1',galpoes:[]},{id:'nsc-n2',nome:'Núcleo 2',galpoes:[]}]}
+    ],
+    livros:[{data:'2026-11-25',granja:'sb',galpao:'a57',enviado:true,antF:7711,antM:647,prod:5108,trincados:24,quebrados:26,defeituosos:10,super:4,pequenos:2,descarte:4,lixados:270,lavados:71,cama:270,mortM:0,mortF:3},
+      {data:'2026-11-28',granja:'sb',galpao:'a57',enviado:true,antF:7704,antM:647,romaneio:true,
+       coletas:[{cx:9,av:0,def:9,dcama:1,dninho:2,super:2,peq:2,trinc:9,queb:11},{cx:4,av:0,B:210,C:56,super:2,trinc:8,queb:10},{cx:6,av:41,trinc:6,queb:8}],
+       mortBox:{F:[0,1,1,0,0,0,0,0],M:[0,0,0,1,0,0,0,0]}},
+      {data:'2026-11-29',granja:'sb',galpao:'a57',enviado:true,antF:7704,antM:646,romaneio:true,camaCol:[60,30,30,60,17],
+       coletas:[{cx:9,def:10,dcama:2,peq:8,trinc:10,queb:7},{cx:4,B:195,C:62,super:3,trinc:12,queb:10},{cx:6,av:272,B:4,trinc:5,queb:5}],
+       mortBox:{F:[0,0,4,0,0,0,0,0],M:[0,1,0,0,0,0,0,0]}},
+      {data:'2026-11-29',granja:'sb',galpao:'a58',enviado:true,antF:7720,antM:630,romaneio:true,camaCol:[37,50,53,28,31],
+       coletas:[{cx:8,B:179,C:22,def:9,dcama:2,super:8,peq:2,trinc:20,queb:13},{cx:4,C:6,trinc:7,queb:2},{cx:7,av:120,queb:8}],
+       mortBox:{F:[0,0,1,0,0,0,0,0],M:[0,0,0,0,0,0,0,0]}},
+      {data:'2026-11-29',granja:'sb',galpao:'a59',enviado:true,antF:7688,antM:717,romaneio:true,camaCol:[37,34,48,15,60,32],
+       coletas:[{cx:9,C:53,def:7,dcama:4,super:6,peq:1,trinc:26,queb:25},{cx:3},{cx:7},{av:17,B:195}],
+       mortBox:{F:[1,1,0,0,0,0,0,0],M:[0,0,0,0,0,0,0,0]}},
+      {data:'2026-11-29',granja:'sb',galpao:'a60',enviado:true,antF:7703,antM:711,romaneio:true,camaCol:[10,14,22,35,40,42,33],
+       coletas:[{cx:4,B:150,C:46,def:8,dcama:3,trinc:5,queb:4},{cx:4,super:6,peq:4,trinc:6,queb:4},{cx:3,trinc:4,queb:3},{cx:4,trinc:4,queb:2},{cx:5,av:150,trinc:5,queb:3}],
+       mortBox:{F:[0,0,0,0,0,0,0,0],M:[0,0,0,0,0,0,0,0]}}],
+    escala:{minPorDia:3, regra:'6x1', func:['Ana','Bruno','Carla','Davi','Edson','Fátima']}
+  };
+}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.granjas) S=seed();
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){saveLocal();if(typeof agendaSync==='function')agendaSync()}
+
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const fmt1=n=>(Math.round(n*10)/10).toLocaleString('pt-BR');
+const granja=()=>S.granjas.find(g=>g.id===S.granjaAtual)||S.granjas[0];
+const galpoes=()=>granja().nucleos.flatMap(n=>n.galpoes.map(g=>Object.assign(g,{_nucleo:n.nome})));
+
+const allSilos=()=>granja().nucleos.flatMap(n=>n.silos||[]);
+function gruposInfo(){
+  const out=[];
+  granja().nucleos.forEach(n=>(n.grupos||[]).forEach(gr=>['F','M'].forEach(tipo=>{
+    const silos=(n.silos||[]).filter(x=>x.grupo===gr.id&&x.tipo===tipo); if(!silos.length) return;
+    const gs=n.galpoes.filter(g=>gr.galpoes.includes(g.id));
+    const aves=gs.reduce((a,g)=>a+(tipo==='F'?g.femeas:g.machos),0);
+    const consumo=gs.reduce((a,g)=>a+(tipo==='F'?g.femeas*(g.gF||S.config.gF):g.machos*(g.gM||S.config.gM)),0)/1000;
+    const estoque=silos.reduce((a,x)=>a+x.estoque,0), cap=silos.reduce((a,x)=>a+x.cap,0);
+    const dias=consumo>0?estoque/consumo:99, limite=S.config.prazoEntrega+S.config.margem;
+    const status=dias<=limite?'bad':(dias<=limite+2?'warn':'ok');
+    const naChegada=Math.max(0,estoque-consumo*S.config.prazoEntrega);
+    const pedir=Math.max(0,Math.floor((cap-naChegada)/500)*500);
+    out.push({gr,tipo,silos,gs,aves,consumo,estoque,cap,dias,status,pedir,
+      nome:gs.map(g=>g.nome.replace('Aviário ','')).join(' e ')});
+  })));
+  return out;
+}
+const statusTxt={bad:'PEDIR AGORA',warn:'Pedir logo',ok:'Tudo certo'};
+const tipoTxt={F:'Fêmeas',M:'Machos'};
+const tipoCor={F:'var(--female)',M:'var(--male)'};
+
+// ---------- navegação ----------
+const tabs=[['inicio','Início',I.home],['racao','Ração',I.silo],['livro','Livro',I.book],['folga','Folga',I.cal],['ajustes','Ajustes',I.gear]];
+let view=(location.hash||'#inicio').slice(1); if(!tabs.some(t=>t[0]===view)) view='inicio';
+let livroGalpao=null, folgaPessoa=null, nivelAberto=null;
+function go(v){view=v; if(location.hash!=='#'+v) location.hash=v; render(); window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1); if(tabs.some(t=>t[0]===v)&&v!==view){view=v;render()}});
+function toast(t){const el=document.getElementById('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,2600)}
+
+function header(){
+  const opts=S.granjas.map(g=>'<option value="'+g.id+'"'+(g.id===S.granjaAtual?' selected':'')+'>'+g.nome+(g.ativa?'':' (em breve)')+'</option>').join('');
+  const d=today.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  return '<div class="top"><div class="farm"><label for="selGranja" class="date">'+d+'</label><select id="selGranja" aria-label="Escolher granja">'+opts+'</select></div><span class="tag">'+granja().tipo+(granja().id==='sb'?' · sem. '+semanaLote(today):'')+'</span></div>';
+}
+
+// ---------- telas ----------
+// ---------- livro de ração (estoque) ----------
+const TIPOS_RACAO={F:['Pré-postura','Post 1','Post 2','Post 3'],M:['Macho']};
+const isoL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dLocal=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ddmm=s=>{const d=dLocal(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+function consumoDia(tipo){return galpoes().reduce((a,g)=>a+(tipo==='F'?g.femeas*(g.gF||S.config.gF):g.machos*(g.gM||S.config.gM)),0)/1000}
+function capTotal(tipo){return allSilos().filter(s=>s.tipo===tipo).reduce((a,s)=>a+s.cap,0)}
+function regs(tipo){S.racao=S.racao||{F:[],M:[]};return S.racao[tipo]}
+function estoqueAtual(tipo){const r=regs(tipo);return r.length?r[r.length-1].atual:0}
+function regHoje(tipo){return regs(tipo).find(r=>r.d===isoL(today)&&r.aj==null)}
+function diasConferencia(){return S.conferida?Math.round((today-dLocal(S.conferida))/864e5):99}
+let racaoAba='hoje';
+const formR={F:{chegou:null,kg:'',tipo:'Post 3',quem:'',cons:''},M:{chegou:null,kg:'',tipo:'Macho',quem:'',cons:''}};
+function proxTerca(){const d=new Date(today);const add=(2-d.getDay()+7)%7;d.setDate(d.getDate()+add);return d}
+function semanaKey(){return isoL(proxTerca())}
+function pedidoSemana(){
+  const out={};
+  ['F','M'].forEach(t=>{
+    const c=consumoDia(t), est=estoqueAtual(t)-(regHoje(t)?0:c), cap=capTotal(t);
+    const p1=S.config.prazoEntrega, gap=S.config.intervaloEntregas||3, min=S.config.margem;
+    const proj1=Math.max(0,est-c*p1);
+    let total=Math.max(0,Math.ceil((c*7+c*min-proj1)/500)*500);
+    if(t==='M'&&total>0) total=Math.max(total,S.config.cargaMinM||2500);
+    let e1=total/2<2000?Math.min(total,Math.max(0,Math.floor((cap-proj1)/500)*500)):Math.min(Math.ceil(total/2/500)*500, Math.max(0,Math.floor((cap-proj1)/500)*500));
+    let e2=total-e1;
+    const proj2=Math.max(0,proj1+e1-c*gap), livre2=cap-proj2;
+    out[t]={c,est,cap,proj1,total,e1,e2,livre1:cap-proj1,livre2,naoCabe:e2>livre2+1};
+  });
+  return out;
+}
+function vInicio(){
+  const lancado=S.livros.some(l=>l.data===isoL(today)&&l.enviado&&l.granja===S.granjaAtual);
+  const folgaHoje=folgasDoDia(today);
+  const ter=proxTerca(), falta=Math.round((ter-today)/864e5), enviado=S.pedidosEnviados&&S.pedidosEnviados[semanaKey()];
+  const livroRacaoOk=regHoje('F')&&regHoje('M');
+  let h=syncBox()+painelGeral();
+  if(granja().ativa){
+    if(!enviado) h+='<button class="alert '+(falta<=1?'bad':'warn')+'" data-go="racao" data-aba="pedido" style="width:100%;text-align:left">'+I.truck+'<span>Pedido de ração da semana: mandar '+(falta===0?'HOJE':falta===1?'AMANHÃ':'até terça, '+ter.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))+'.</span></button>';
+    else h+='<div class="alert ok">'+I.truck+'<span>Pedido desta semana já foi enviado.</span></div>';
+  }
+  if(granja().ativa)['F','M'].forEach(t=>{const c=consumoDia(t),d=c?(estoqueAtual(t))/c:99;if(d<=S.config.prazoEntrega+1)h+='<button class="alert bad" data-go="racao" style="width:100%;text-align:left">'+I.truck+'<span>Ração de '+tipoTxt[t].toLowerCase()+' acaba em '+fmt1(Math.max(0,d))+' dias! Pedir já.</span></button>'});
+  if(granja().ativa&&diasConferencia()>7) h+='<button class="alert warn" data-go="racao" data-aba="silos" style="width:100%;text-align:left">'+I.silo+'<span>Conferir os silos esta semana (olhar o nível e corrigir o livro).</span></button>';
+  h+=bigBtn('racao','Livro de ração',livroRacaoOk?'Hoje já foi lançado':'Lançar a ração de hoje (chegou? comeu?)',I.silo,'var(--yolk-soft)');
+  h+=bigBtn('livro','Livro do dia',lancado?'Já lançado hoje. Toque para ver':'Contar ovos e aves de hoje',I.book,'var(--ok-soft)');
+  h+=bigBtn('folga','Escala de folga',folgaHoje.length?'Folga hoje: '+folgaHoje.join(', '):'Ninguém de folga hoje',I.cal,'var(--male-soft)');
+  h+='<div class="big-btn" style="opacity:.75">'+'<span class="ico" style="background:var(--bg)">'+I.clock+'</span><span class="txt"><span class="t">Sistema de ponto</span><span class="s">Em breve. Aguardando os arquivos do ponto para montar a conferência.</span></span></div>';
+  return h;
+}
+function bigBtn(v,t,s,ico,bg){return '<button class="big-btn" data-go="'+v+'"><span class="ico" style="background:'+bg+'">'+ico+'</span><span class="txt"><span class="t">'+t+'</span><span class="s">'+s+'</span></span></button>'}
+
+function vRacao(){
+  if(!allSilos().length) return '<div class="card"><h2>Ainda sem silos</h2><p class="muted">Esta granja ainda não foi configurada. Cadastre aviários e silos na aba Ajustes.</p></div>';
+  const abas=[['hoje','Hoje'],['pedido','Pedido da semana'],['livro','Livro'],['silos','Conferir silos']];
+  let h='<h1>Ração</h1><div class="seg" role="group" aria-label="Parte da ração">'+abas.map(a=>'<button data-raba="'+a[0]+'" aria-pressed="'+(racaoAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
+  if(racaoAba==='hoje') h+=['F','M'].map(cardHoje).join('');
+  if(racaoAba==='pedido') h+=vPedido();
+  if(racaoAba==='livro') h+=['F','M'].map(tabelaLivro).join('');
+  if(racaoAba==='silos') h+=vSilos();
+  return h;
+}
+function cardHoje(t){
+  const c=consumoDia(t), cap=capTotal(t), r=regHoje(t), f=formR[t];
+  const ant=r?r.ant:estoqueAtual(t);
+  let h='<div class="card" style="border-top:6px solid '+tipoCor[t]+'"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><h2 style="color:'+tipoCor[t]+'">Ração de '+tipoTxt[t].toLowerCase()+'</h2>';
+  const atual=r?r.atual:ant, dias=c?atual/c:0;
+  h+='<span class="num" style="font-family:var(--f-display);font-weight:800;font-size:1.8rem;line-height:1">'+fmt(atual)+' kg</span><span class="muted">dá para <b>'+fmt1(dias)+' dias</b> · cabe '+fmt(cap)+' kg</span></div>'+siloSvg(Math.min(1,atual/cap),tipoCor[t],70)+'</div>';
+  if(r){
+    h+=conta(r.ant,r.rec,r.cons,r.atual)+'<p class="muted">Lançado hoje'+(r.quem?' por '+r.quem:'')+' · ração '+r.tipo+'.</p><button class="ghost" data-desfazer="'+t+'">Corrigir o lançamento de hoje</button>';
+  } else {
+    h+='<h3>Chegou caminhão de ração hoje?</h3><div class="grid2"><button class="ghost" data-chegou="'+t+':0" style="min-height:56px;'+(f.chegou===false?'border-color:var(--brand);background:var(--ok-soft)':'')+'">Não chegou</button><button class="ghost" data-chegou="'+t+':1" style="min-height:56px;'+(f.chegou===true?'border-color:var(--brand);background:var(--ok-soft)':'')+'">'+I.truck+' Chegou</button></div>';
+    if(f.chegou===true) h+='<div class="field"><label for="rk-'+t+'">Quantos quilos chegaram? (está na nota)</label><input id="rk-'+t+'" data-rk="'+t+'" type="number" inputmode="numeric" placeholder="ex.: 15000" value="'+f.kg+'" style="font-size:1.4rem;font-weight:700"></div>';
+    if(f.chegou!==null){
+      const rec=f.chegou?(+f.kg||0):0, cons=f.cons!==''?+f.cons:Math.round(c);
+      const novo=Math.max(0,ant+rec-cons);
+      h+='<div class="grid2"><div class="field"><label for="rt-'+t+'">Tipo de ração</label><select id="rt-'+t+'" data-rt="'+t+'">'+TIPOS_RACAO[t].map(x=>'<option'+(x===f.tipo?' selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="field"><label for="rq-'+t+'">Quem lançou</label><input id="rq-'+t+'" data-rq="'+t+'" value="'+f.quem+'" placeholder="seu nome"></div></div>';
+      h+='<div id="conta-'+t+'">'+conta(ant,rec,cons,novo)+'</div>';
+      if(novo>cap) h+='<div class="alert bad">Não cabe! Com isso ficaria '+fmt(novo)+' kg, mas os silos só cabem '+fmt(cap)+' kg. Confira a nota e o livro.</div>';
+      h+='<div class="field"><label for="rc-'+t+'">Quanto as aves comeram hoje (o app já calcula)</label><input id="rc-'+t+'" data-rc="'+t+'" type="number" inputmode="numeric" value="'+cons+'"></div>';
+      h+='<button class="primary" data-salvarR="'+t+'">Salvar ração de '+tipoTxt[t].toLowerCase()+'</button>';
+    }
+  }
+  return h+'</div>';
+}
+function conta(ant,rec,cons,atual){
+  const box=(v,l,cor)=>'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0"><b class="num" style="font-size:1.05rem;color:'+(cor||'inherit')+'">'+fmt(v)+'</b><small class="muted" style="font-size:.72rem">'+l+'</small></div>';
+  const op=s=>'<b style="font-size:1.3rem;color:var(--muted)">'+s+'</b>';
+  return '<div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:4px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center">'+box(ant,'ontem')+op('+')+box(rec,'chegou','var(--ok)')+op('−')+box(cons,'comeram','var(--bad)')+op('=')+box(atual,'hoje')+'</div>';
+}
+function tabelaLivro(t){
+  const r=regs(t).slice().reverse(), cap=capTotal(t);
+  let h='<div class="card"><h2 style="color:'+tipoCor[t]+'">Livro de '+tipoTxt[t].toLowerCase()+'</h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Dia</th><th>Antes</th><th>Chegou</th><th>Comeu</th><th>Atual</th><th>Ração</th><th>Quem</th></tr></thead><tbody>';
+  h+=r.map(x=>{if(x.aj!=null)return '<tr class="aj"><td>'+ddmm(x.d)+'</td><td>'+fmt(x.ant)+'</td><td colspan="2"><b>Acerto pelo silo</b><br><small>'+(x.aj>=0?'+':'−')+fmt(Math.abs(x.aj))+' kg</small></td><td><b>'+fmt(x.atual)+'</b></td><td>Acerto</td><td>'+(x.quem||'')+'</td></tr>';const erro=Math.abs(x.ant+x.rec-x.cons-x.atual)>1, cheio=x.atual>cap;
+    return '<tr'+(cheio||erro?' class="flag"':'')+'><td>'+ddmm(x.d)+'</td><td>'+fmt(x.ant)+'</td><td>'+(x.rec?'<b style="color:var(--ok)">'+fmt(x.rec)+'</b>':'')+'</td><td>'+fmt(x.cons)+'</td><td><b>'+fmt(x.atual)+'</b>'+(cheio?'<br><small>passa de '+fmt(cap)+'</small>':'')+'</td><td>'+x.tipo+'</td><td>'+(x.quem||'')+'</td></tr>'}).join('');
+  h+='</tbody></table></div><p class="muted" style="font-size:.85rem">O app faz a conta sozinho: anterior + chegou − comeu = atual. Linha amarela = estoque maior do que cabe nos silos. Linha azul = acerto feito na conferência dos silos.</p></div>';
+  return h;
+}
+function vPedido(){
+  const P=pedidoSemana(), ter=proxTerca(), key=semanaKey(), env=S.pedidosEnviados&&S.pedidosEnviados[key];
+  let h='<div class="alert '+(env?'ok':'warn')+'">'+I.truck+'<span>'+(env?'Pedido desta semana enviado.':'Mandar o pedido até terça, '+ter.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'.')+'</span></div>';
+  ['F','M'].forEach(t=>{const p=P[t];
+    h+='<div class="card" style="border-top:6px solid '+tipoCor[t]+'"><div class="total"><h2 style="color:'+tipoCor[t]+'">'+tipoTxt[t]+'</h2><span class="n num">'+fmt(p.total)+' kg</span></div>';
+    h+='<div class="grid2"><div class="kpi"><b class="num">'+fmt(p.e1)+'</b><span>1ª entrega (kg)</span></div><div class="kpi"><b class="num">'+fmt(p.e2)+'</b><span>2ª entrega (kg)</span></div></div>';
+    if(p.naoCabe) h+='<div class="alert warn" style="font-size:.9rem">A 2ª entrega pode não caber: na hora dela devem sobrar só '+fmt(Math.max(0,p.livre2))+' kg livres nos silos.</div>';
+    h+='<p class="muted" style="font-size:.85rem">Comem '+fmt(p.c)+' kg por dia. Semana inteira: '+fmt(p.c*7)+' kg + '+S.config.margem+' dias de segurança − o que ainda vai ter no silo quando o caminhão chegar ('+fmt(p.proj1)+' kg).</p></div>';
+  });
+  const tot=P.F.total+P.M.total;
+  const msg='PEDIDO DE RAÇÃO DA SEMANA\n'+granja().nome+'\nPedido em: '+today.toLocaleDateString('pt-BR')+'\n\nFÊMEAS: '+fmt(P.F.total)+' kg\n  1ª entrega: '+fmt(P.F.e1)+' kg\n  2ª entrega: '+fmt(P.F.e2)+' kg\nMACHOS: '+fmt(P.M.total)+' kg\n  1ª entrega: '+fmt(P.M.e1)+' kg\n  2ª entrega: '+fmt(P.M.e2)+' kg\n\nTotal: '+fmt(tot)+' kg';
+  h+='<div class="card"><h3>Mensagem para a fábrica</h3><textarea class="msg" id="msgPedido" aria-label="Mensagem do pedido">'+msg+'</textarea><button class="primary" id="copiar">Copiar mensagem do pedido</button><button class="ghost" id="marcarEnviado">'+(env?'Desmarcar enviado':'Já mandei o pedido')+'</button></div>';
+  return h;
+}
+function vSilos(){
+  const nivs=[[1,'Cheio'],[.75,'3/4'],[.5,'Metade'],[.25,'1/4'],[.08,'Quase vazio'],[0,'Vazio']];
+  const dc=diasConferencia();
+  let h='<div class="alert '+(dc>7?'warn':'ok')+'">'+I.silo+'<span>'+(S.conferida?'Última conferência dos silos: '+ddmm(S.conferida)+(dc>7?'. Já passou de uma semana.':'.'):'Os silos ainda não foram conferidos.')+'</span></div>';
+  h+='<p class="muted">Uma vez por semana: 1) toque em cada silo e escolha o desenho do nível. 2) Se o livro não bater, toque em <b>Corrigir o livro</b>. O livro passa a usar o que tem de verdade no silo.</p>';
+  ['F','M'].forEach(t=>{const olho=allSilos().filter(s=>s.tipo===t).reduce((a,s)=>a+s.estoque,0), liv=estoqueAtual(t), dif=liv-olho, ruim=Math.abs(dif)>capTotal(t)*.15;
+    h+='<div class="card"><div class="row" style="justify-content:space-between"><b style="color:'+tipoCor[t]+'">'+tipoTxt[t]+'</b><span class="pill '+(ruim?'bad':'ok')+'">'+(ruim?'Livro e silo não batem':'Livro e silo batem')+'</span></div><div class="grid2"><div class="kpi"><b class="num">'+fmt(liv)+'</b><span>pelo livro (kg)</span></div><div class="kpi"><b class="num">'+fmt(olho)+'</b><span>pelos silos (kg)</span></div></div>'+
+      (Math.round(dif)!==0?'<p class="muted" style="font-size:.9rem;margin:.5rem 0">O livro tem '+fmt(Math.abs(dif))+' kg a '+(dif>0?'mais':'menos')+' do que os silos. Isso costuma ser erro de anotação ou de conta.</p><button class="'+(ruim?'primary':'ghost')+'" data-corrigir="'+t+'">Corrigir o livro: usar '+fmt(olho)+' kg</button>':'')+'</div>'});
+  granja().nucleos.forEach(n=>(n.grupos||[]).forEach(gr=>{
+    h+='<h2>'+gr.nome+' <span class="muted" style="font-size:.95rem;font-family:var(--f-body)">aviários '+gr.galpoes.map(id=>id.replace('a','')).join(' e ')+'</span></h2><div class="silos">';
+    n.silos.filter(sl=>sl.grupo===gr.id).forEach(sl=>{
+      h+='<button class="silo '+sl.tipo+'" data-silo="'+sl.id+'"><span class="who" style="color:'+tipoCor[sl.tipo]+'">'+sl.nome+'</span>'+siloSvg(sl.estoque/sl.cap,tipoCor[sl.tipo])+
+        '<span class="num" style="font-weight:700">'+fmt(sl.estoque)+' kg</span><span class="muted num" style="font-size:.85rem">cabe '+fmt(sl.cap)+' kg</span></button>';
+    });
+    h+='</div>';
+    const sl=nivelAberto&&n.silos.find(x=>x.id===nivelAberto&&x.grupo===gr.id);
+    if(sl){
+      h+='<div class="card"><h3>Nível do silo de '+sl.nome.toLowerCase()+' ('+gr.nome.toLowerCase()+')</h3><div class="levels">'+
+        nivs.map(v=>'<button class="lvl" data-nivel="'+v[0]+'" aria-pressed="'+(Math.abs(sl.estoque/sl.cap-v[0])<.04)+'">'+siloSvg(v[0],tipoCor[sl.tipo],40)+v[1]+'</button>').join('')+
+        '</div><div class="field"><label for="kgSilo">Ou digite os quilos (se souber)</label><input id="kgSilo" type="number" inputmode="numeric" value="'+Math.round(sl.estoque)+'"></div><button class="primary" id="salvarKg">Salvar nível</button></div>';
+    }
+  }));
+  return h;
+}
+
+// ---------- livro do dia: Controle Diário de Produção e Classificação de Ovos (RQ.GP.08) ----------
+// Entradas do funcionário (na ordem da folha). Enviados ao incubatório e ovos bons o app calcula.
+const CAMPOS_OVO=[
+  ['prod','Produção do dia','todos os ovos coletados','total'],
+  ['trincados','Trincados','casca rachada','crack'],
+  ['quebrados','Quebrados','casca aberta','broken'],
+  ['defeituosos','Defeituosos','formato errado','deform'],
+  ['super','Super','ovo grande demais','double'],
+  ['pequenos','Pequenos','ovo pequeno','small'],
+  ['descarte','Ovos descarte','vão para o lixo','discard'],
+  ['lixados','Lixados','passaram na lixa','sand'],
+  ['lavados','Lavados','foram lavados','wash'],
+  ['cama','Cama total','achados no chão','floor']];
+const CAMPOS_AVE=[['mortM','Machos mortos','M'],['mortF','Fêmeas mortas','F']];
+const FORA=['trincados','quebrados','defeituosos','super','pequenos','descarte']; // não vão para o incubatório
+let livroAba='hoje', livroSemOff=0;
+function calcDia(l){
+  const p=+l.prod||0, fora=FORA.reduce((a,k)=>a+(+l[k]||0),0);
+  const enviados=Math.max(0,p-fora), bons=Math.max(0,enviados-(+l.lixados||0)-(+l.lavados||0));
+  const saldoF=(+l.antF||0)-(+l.mortF||0), saldoM=(+l.antM||0)-(+l.mortM||0);
+  return {p,enviados,bons,saldoF,saldoM,postura:saldoF>0?p/saldoF*100:0,pc:v=>p?v/p*100:0};
+}
+function livroDe(gid,d){return S.livros.find(x=>x.data===d&&x.galpao===gid&&x.granja===S.granjaAtual)}
+function livroAtual(gid){
+  const d=isoL(today); let l=livroDe(gid,d);
+  if(!l){const g=galpoes().find(x=>x.id===gid);
+    l={data:d,granja:S.granjaAtual,galpao:gid,enviado:false,antF:g.femeas,antM:g.machos};
+    CAMPOS_OVO.concat(CAMPOS_AVE).forEach(c=>l[c[0]]=0); S.livros.push(l)}
+  return l;
+}
+const pct2=v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function vLivro(){
+  const gs=galpoes().filter(x=>!APAR||APAR.papel==='todos'||x.id===APAR.papel);
+  if(!gs.length) return '<div class="card"><h2>Ainda sem galpões</h2><p class="muted">Cadastre os aviários desta granja na aba Ajustes.</p></div>';
+  if(!livroGalpao||!gs.some(g=>g.id===livroGalpao)) livroGalpao=gs[0].id;
+  const g=gs.find(x=>x.id===livroGalpao);
+  let h='<h1>Livro do dia</h1><div class="seg" role="group" aria-label="Aviário">'+gs.map(x=>'<button data-galpao="'+x.id+'" aria-pressed="'+(x.id===g.id)+'">'+x.nome+'</button>').join('')+'</div>';
+  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio de hoje'],['folha','Folha para copiar']].concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
+  if(livroAba==='folha') return h+folhaSemana(g);
+  if(livroAba==='foto') return h+vFoto(g);
+  return h+vRomaneio(g);
+  const l=livroAtual(g.id);
+  h+='<div class="card"><h2>Ovos de hoje</h2><p class="muted" style="font-size:.88rem">Conte e lance. Ovos bons e enviados ao incubatório o app calcula.</p>'+CAMPOS_OVO.map(c=>counter(c[0],c[1],c[2],egg(c[3]),l[c[0]])).join('')+'</div>';
+  h+=resumo(g,l);
+  h+='<div class="card"><h2>Mortalidade</h2>'+CAMPOS_AVE.map(c=>counter(c[0],c[1],tipoTxt[c[2]]+' ontem: '+fmt(c[2]==='F'?l.antF:l.antM),bird(tipoCor[c[2]],true),l[c[0]])).join('')+'</div>';
+  h+='<button class="primary" id="enviarLivro">'+(l.enviado?'Lançado. Salvar de novo':'Lançar no livro')+'</button>';
+  return h;
+}
+function counter(k,lab,sub,ico,v){
+  return '<div class="counter"><span>'+ico+'</span><span class="lab"><b>'+lab+'</b><small>'+sub+'</small></span><span class="step"><button data-dec="'+k+'" aria-label="Menos '+lab+'">−</button><input id="in-'+k+'" data-k="'+k+'" type="number" inputmode="numeric" min="0" value="'+v+'" aria-label="'+lab+'"><button data-inc="'+k+'" aria-label="Mais '+lab+'">+</button></span></div>';
+}
+function resumo(g,l){
+  const c=calcDia(l), sem=semanaLote(today), pp=PADRAO_POSTURA[sem];
+  let h='<div class="card" id="resumo" aria-live="polite"><h2>O app calculou</h2>';
+  h+='<div class="kpis"><div class="kpi"><b class="num" style="color:'+(pp&&c.postura<pp-2?'var(--bad)':(pp&&c.postura>=pp?'var(--ok)':'inherit'))+'">'+pct2(c.postura)+'%</b><span>postura'+(pp?'<br>padrão '+fmt1(pp)+'%':'')+'</span></div><div class="kpi"><b class="num">'+fmt(c.enviados)+'</b><span>enviados incubatório<br>'+pct2(c.pc(c.enviados))+'%</span></div><div class="kpi"><b class="num" style="color:var(--ok)">'+fmt(c.bons)+'</b><span>ovos bons<br>'+pct2(c.pc(c.bons))+'%</span></div></div>';
+  h+='<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Item</th><th>Qtd</th><th>%</th></tr></thead><tbody>'+
+    CAMPOS_OVO.slice(1).map(cp=>'<tr><td>'+cp[1]+'</td><td>'+fmt(+l[cp[0]]||0)+'</td><td>'+pct2(c.pc(+l[cp[0]]||0))+'</td></tr>').join('')+
+    '<tr><td><b>Saldo de fêmeas</b></td><td><b>'+fmt(c.saldoF)+'</b></td><td></td></tr><tr><td><b>Saldo de machos</b></td><td><b>'+fmt(c.saldoM)+'</b></td><td></td></tr></tbody></table></div>';
+  h+='<p class="muted" style="font-size:.82rem">Enviados = produção − trincados − quebrados − defeituosos − super − pequenos − descarte. Ovos bons = enviados − lixados − lavados. % = sobre a produção do dia. Postura = produção ÷ fêmeas.</p></div>';
+  return h;
+}
+function inicioSemana(d){const x=new Date(d);const back=(x.getDay()-4+7)%7;x.setDate(x.getDate()-back);return x} // semana do lote começa na quinta
+function folhaSemana(g){
+  const ini=inicioSemana(today); ini.setDate(ini.getDate()+7*livroSemOff);
+  const dias=[...Array(7)].map((_,i)=>{const d=new Date(ini);d.setDate(d.getDate()+i);return d});
+  const sem=semanaLote(dias[6]);
+  const cols=['Dia','Produção','%','Trinc.','%','Queb.','%','Defeit.','%','Super','%','Peq.','%','Desc.','%','Lixados','%','Lavados','%','Ovos bons','%','Env. incub.','%','Cama','%','Mort. M','Mort. F','Saldo F','Saldo M','GAD M A','GAD M B','GAD F'];
+  let h='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="ghost" data-sem="-1" style="padding:8px 10px">←</button><b>Semana '+sem+'</b><button class="ghost" data-sem="1" style="padding:8px 10px"'+(livroSemOff>=0?' disabled style="opacity:.4"':'')+'>→</button></div>';
+  h+='<p class="muted" style="font-size:.85rem">'+g.nome+' · '+dias[0].toLocaleDateString('pt-BR')+' a '+dias[6].toLocaleDateString('pt-BR')+'. Copie igual na folha do livro. Arraste a tabela para o lado.</p>';
+  h+='<div style="overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px"><table class="tbl folha"><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
+  const T={};let nd=0,somaF=0,ult=null;
+  const ks=['prod','trincados','quebrados','defeituosos','super','pequenos','descarte','lixados','lavados'];
+  dias.forEach(d=>{const l=livroDe(g.id,isoL(d));
+    const dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+'DSTQQSS'[d.getDay()];
+    if(!l||!(+l.prod)){h+='<tr><td>'+dd+'</td>'+cols.slice(1).map(()=>'<td></td>').join('')+'</tr>';return}
+    const c=calcDia(l);nd++;somaF+=l.antF;ult={l,c};
+    const row=ks.map(k=>{const v=+l[k]||0;T[k]=(T[k]||0)+v;return '<td>'+fmt(v)+'</td><td class="p">'+pct2(k==='prod'?c.postura:c.pc(v))+'</td>'}).join('');
+    T.bons=(T.bons||0)+c.bons;T.env=(T.env||0)+c.enviados;T.cama=(T.cama||0)+(+l.cama||0);T.mM=(T.mM||0)+(+l.mortM||0);T.mF=(T.mF||0)+(+l.mortF||0);
+    h+='<tr><td>'+dd+'</td>'+row+'<td>'+fmt(c.bons)+'</td><td class="p">'+pct2(c.pc(c.bons))+'</td><td>'+fmt(c.enviados)+'</td><td class="p">'+pct2(c.pc(c.enviados))+'</td><td>'+fmt(+l.cama||0)+'</td><td class="p">'+pct2(c.pc(+l.cama||0))+'</td><td>'+(+l.mortM||'–')+'</td><td>'+(+l.mortF||'–')+'</td><td>'+fmt(c.saldoF)+'</td><td>'+fmt(c.saldoM)+'</td><td>'+(g.gadMA||'')+'</td><td>'+(g.gadMB||'')+'</td><td>'+(g.gadF||'')+'</td></tr>';
+  });
+  if(nd){const P=T.prod||0,pc=v=>P?v/P*100:0;
+    h+='<tr class="tot"><td>TOTAL</td>'+ks.map(k=>'<td>'+fmt(T[k]||0)+'</td><td class="p">'+pct2(k==='prod'?(somaF?P/somaF*100:0):pc(T[k]||0))+'</td>').join('')+
+      '<td>'+fmt(T.bons)+'</td><td class="p">'+pct2(pc(T.bons))+'</td><td>'+fmt(T.env)+'</td><td class="p">'+pct2(pc(T.env))+'</td><td>'+fmt(T.cama)+'</td><td class="p">'+pct2(pc(T.cama))+'</td><td>'+T.mM+'</td><td>'+T.mF+'</td><td>'+(g.alojF?pct2(ult.c.saldoF/g.alojF*100):'')+'</td><td>'+pct2(ult.c.saldoF?ult.c.saldoM/ult.c.saldoF*100:0)+'</td><td>'+(g.gadMA||'')+'</td><td>'+(g.gadMB||'')+'</td><td>'+(g.gadF||'')+'</td></tr>';}
+  h+='</tbody></table></div>';
+  h+='<p class="muted" style="font-size:.82rem">Na linha TOTAL: postura da semana = produção ÷ (fêmeas de cada dia somadas); no saldo, viabilidade das fêmeas (saldo ÷ '+fmt(g.alojF||0)+' alojadas) e % de machos (machos ÷ fêmeas), igual ao livro.</p>';
+  if(!nd) h+='<div class="card"><p class="muted">Nenhum dia lançado nesta semana neste aviário ainda.</p></div>';
+  return h;
+}
+
+// ---------- romaneio de coleta (RQ.GP.19): o funcionário lança cada coleta, o app soma e monta a linha do livro ----------
+const CX=240;
+const ROM=[ // [chave, nome, explicação, ícone, grupo]
+  ['B','Cama incubáveis','Tipo B · lixado','sand','inc'],
+  ['C','Sujos de ninho','Tipo C · lavado','wash','inc'],
+  ['def','Defeituosos','formato errado','deform','com'],
+  ['dcama','Descarte de cama','da cama, vai fora','discard','com'],
+  ['dninho','Descarte de ninho','do ninho, vai fora','discard','com'],
+  ['super','Ovos super','grande demais','double','com'],
+  ['peq','Ovos pequenos','pequeno demais','small','com'],
+  ['trinc','Trincados','casca rachada','crack','tq'],
+  ['queb','Quebrados','casca aberta','broken','tq']];
+let coletaForm=null; // {i: índice ou -1 nova, v:{cx,av,B,...}}
+function somaRom(l){const t={A:0};ROM.forEach(r=>t[r[0]]=0);(l.coletas||[]).forEach(c=>{t.A+=(+c.cx||0)*CX+(+c.av||0);ROM.forEach(r=>t[r[0]]+=(+c[r[0]]||0))});
+  t.inc=t.A+t.B+t.C; t.com=t.def+t.dcama+t.dninho+t.super+t.peq; t.tq=t.trinc+t.queb; t.total=t.inc+t.com+t.tq; return t}
+function aplicaRom(l){ // romaneio -> campos do livro RQ.GP.08
+  const t=somaRom(l); Object.assign(l,{prod:t.total,trincados:t.trinc,quebrados:t.queb,defeituosos:t.def,super:t.super,pequenos:t.peq,descarte:t.dcama+t.dninho,lixados:t.B,lavados:t.C,cama:l.camaCol?l.camaCol.reduce((a,v)=>a+(+v||0),0):t.B+t.dcama});
+  const mb=l.mortBox||{F:[],M:[]}; l.mortF=(mb.F||[]).reduce((a,v)=>a+(+v||0),0); l.mortM=(mb.M||[]).reduce((a,v)=>a+(+v||0),0);
+}
+const cxTxt=n=>{const c=Math.floor(n/CX),a=n%CX;return c+' cx'+(a?' + '+a:'')};
+function vRomaneio(g){
+  const l=livroAtual(g.id); l.coletas=l.coletas||[]; l.mortBox=l.mortBox||{F:Array(8).fill(0),M:Array(8).fill(0)};
+  const t=somaRom(l);
+  let h='';
+  if(coletaForm) return h+formColeta(g,l);
+  h+='<div class="card"><div class="total"><span><b>Romaneio de hoje</b><br><span class="muted" style="font-size:.85rem">'+g.nome+' · '+l.coletas.length+' coleta(s)</span></span><span class="n num">'+fmt(t.total)+'</span></div>';
+  h+='<button class="primary" data-novacoleta="1">+ Lançar '+(l.coletas.length+1)+'ª coleta</button>';
+  if(l.coletas.length){
+    const nC=l.coletas.length;
+    const linha=(nome,f,tot,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+nome+'</td>'+l.coletas.map(c=>'<td>'+(f(c)||'')+'</td>').join('')+'<td><b>'+tot+'</b></td></tr>';
+    h+='<div style="overflow-x:auto"><table class="tbl folha"><thead><tr><th>Produção de ovos</th>'+l.coletas.map((c,i)=>'<th><button class="ghost" style="padding:2px 8px" data-editcoleta="'+i+'">'+(i+1)+'ª ✎</button></th>').join('')+'<th>Total</th></tr></thead><tbody>'+
+      linha('Bons (Tipo A)',c=>{const n=(+c.cx||0)*CX+(+c.av||0);return n?fmt(n):''},fmt(t.A)+'<br><small class="muted">'+cxTxt(t.A)+'</small>')+
+      ROM.filter(r=>r[4]==='inc').map(r=>linha(r[1]+' ('+r[2].split(' ·')[0]+')',c=>+c[r[0]]||'',fmt(t[r[0]]))).join('')+
+      linha('Incubáveis (A+B+C)',()=>'',fmt(t.inc),'tot')+
+      ROM.filter(r=>r[4]==='com').map(r=>linha(r[1],c=>+c[r[0]]||'',fmt(t[r[0]]))).join('')+
+      linha('Total comerciais',()=>'',fmt(t.com),'tot')+
+      ROM.filter(r=>r[4]==='tq').map(r=>linha(r[1],c=>+c[r[0]]||'',fmt(t[r[0]]))).join('')+
+      linha('Total produzido',()=>'',fmt(t.total),'tot')+
+      linha('Quebrados + trincados',()=>'',fmt(t.tq))+
+      '</tbody></table></div>';
+  }
+  h+='</div>';
+  // mortalidade por box
+  h+='<div class="card"><h2>Mortalidade por box</h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Box</th><th>Fêmea</th><th>Macho</th></tr></thead><tbody>'+
+    [...Array(8)].map((_,i)=>'<tr><td>Box '+(i+1)+'</td>'+['F','M'].map(s=>'<td><span class="row" style="gap:4px;justify-content:flex-end;flex-wrap:nowrap"><button class="ghost" style="padding:2px 10px" data-mbox="'+s+':'+i+':-1" aria-label="Menos">−</button><b class="num" style="min-width:18px;text-align:center">'+(l.mortBox[s][i]||0)+'</b><button class="ghost" style="padding:2px 10px" data-mbox="'+s+':'+i+':1" aria-label="Mais">+</button></span></td>').join('')+'</tr>').join('')+
+    '<tr class="tot"><td>Total</td><td>'+l.mortF+'</td><td>'+l.mortM+'</td></tr></tbody></table></div></div>';
+  aplicaRom(l);
+  h+=resumo(g,l);
+  h+='<button class="primary" id="enviarLivro">'+(l.enviado?'Lançado. Salvar de novo':'Fechar o dia e lançar no livro')+'</button>';
+  return h;
+}
+function formColeta(g,l){
+  const f=coletaForm, n=f.i<0?l.coletas.length+1:f.i+1, A=(+f.v.cx||0)*CX+(+f.v.av||0);
+  let h='<div class="card"><h2>'+n+'ª coleta · '+g.nome+'</h2>';
+  h+='<div class="counter" style="border-bottom:0"><span>'+egg('good')+'</span><span class="lab"><b>Ovos bons (Tipo A)</b><small>caixas de '+CX+' + ovos soltos</small></span></div>';
+  h+='<div class="grid2"><div class="field"><label for="c-cx">Caixas de '+CX+'</label><input id="c-cx" data-cf="cx" type="number" inputmode="numeric" value="'+(f.v.cx||'')+'" style="font-size:1.4rem;font-weight:700"></div><div class="field"><label for="c-av">Ovos soltos</label><input id="c-av" data-cf="av" type="number" inputmode="numeric" value="'+(f.v.av||'')+'" style="font-size:1.4rem;font-weight:700"></div></div>';
+  h+='<p id="c-tot" class="num" style="font-weight:700">= '+fmt(A)+' ovos bons</p>';
+  h+=ROM.map(r=>counter('c_'+r[0],r[1],r[2],egg(r[3]),f.v[r[0]]||0)).join('');
+  h+='<button class="primary" data-salvacoleta="1">Salvar '+n+'ª coleta</button><div class="grid2"><button class="ghost" data-cancelcoleta="1">Cancelar</button>'+(f.i>=0?'<button class="ghost" data-delcoleta="1" style="color:var(--bad)">Apagar coleta</button>':'')+'</div></div>';
+  return h;
+}
+
+// ---------- ler a folha pela foto (Claude lê a imagem; a pessoa confere antes de salvar) ----------
+let fotoEstado={fase:'inicio',dias:[],erro:'',ctl:null};
+const COLS_FOTO=[['prod','Produção'],['trincados','Trinc.'],['quebrados','Queb.'],['defeituosos','Defeit.'],['super','Super'],['pequenos','Peq.'],['descarte','Desc.'],['lixados','Lixados'],['lavados','Lavados'],['cama','Cama'],['mortM','Mort. M'],['mortF','Mort. F'],['saldoF','Saldo F'],['saldoM','Saldo M']];
+let SAMPLE=null; (async()=>{try{if(window.claude&&claude.use){SAMPLE=await claude.use('sample');if(SAMPLE){const lim=await SAMPLE.limits().catch(()=>null);if(!lim||!lim.images)SAMPLE=null}if(view==='livro')render()}}catch(e){}})();
+function vFoto(g){
+  if(!SAMPLE) return '<div class="card"><h2>Ler a folha pela foto</h2><p class="muted">Esta função funciona quando o app é aberto pelo Claude, com a pessoa conectada. Aqui ela não está disponível.</p></div>';
+  const f=fotoEstado;
+  let h='<div class="card"><h2>Ler a folha pela foto</h2><p class="muted">Tire a foto da folha do '+g.nome+' de frente, com boa luz, pegando a semana inteira. O Claude lê os números e você confere antes de salvar.</p>'+
+    '<label class="primary" style="display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer">'+I.book+' Tirar ou escolher foto<input id="fotoInput" type="file" accept="image/*" capture="environment" hidden></label></div>';
+  if(f.fase==='lendo') h+='<div class="card"><h3>Lendo a foto…</h3><p class="muted">Pode levar até um minuto.</p><button class="ghost" id="fotoParar">Parar</button></div>';
+  if(f.fase==='erro') h+='<div class="alert bad">'+esc(f.erro)+'</div>';
+  if(f.fase==='conferir'){
+    h+='<div class="card"><h3>Confira os números</h3><p class="muted" style="font-size:.88rem">Toque num número para corrigir. Linha amarela = o app achou diferença entre a conta e o que está escrito na folha, ou não conseguiu ler.</p>';
+    h+='<div style="overflow-x:auto"><table class="tbl folha"><thead><tr><th>Salvar</th><th>Dia</th>'+COLS_FOTO.map(c=>'<th>'+c[1]+'</th>').join('')+'<th>Bons (conta)</th><th>Bons (folha)</th></tr></thead><tbody>';
+    f.dias.forEach((d,i)=>{
+      const l=Object.assign({antF:(+d.saldoF||0)+(+d.mortF||0),antM:(+d.saldoM||0)+(+d.mortM||0)},d), c=calcDia(l);
+      const falta=COLS_FOTO.slice(0,12).some(k=>d[k[0]]===null||d[k[0]]===undefined||d[k[0]]==='');
+      const dif=d.bonsFolha!=null&&d.bonsFolha!==''&&Math.abs(c.bons-(+d.bonsFolha))>2;
+      h+='<tr'+(falta||dif?' class="flag"':'')+'><td><input type="checkbox" data-fsel="'+i+'"'+(d._sel!==false?' checked':'')+' aria-label="Salvar dia '+esc(d.data)+'"></td><td>'+esc(d.data||'?')+'</td>'+
+        COLS_FOTO.map(k=>'<td><input class="cell" data-fcell="'+i+':'+k[0]+'" inputmode="numeric" value="'+(d[k[0]]==null?'':esc(String(d[k[0]])))+'" aria-label="'+k[1]+'"></td>').join('')+
+        '<td><b>'+fmt(c.bons)+'</b></td><td>'+(d.bonsFolha==null?'':fmt(+d.bonsFolha))+'</td></tr>';
+    });
+    h+='</tbody></table></div><button class="primary" id="fotoSalvar">Salvar dias marcados no '+g.nome+'</button></div>';
+  }
+  return h;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function partes(file){ // foto inteira + duas metades no sentido mais comprido, para o Claude ver os números maiores
+  const bmp=await createImageBitmap(file); const W=bmp.width,H=bmp.height, longo=W>=H, out=[file];
+  for(let k=0;k<2;k++){const cv=document.createElement('canvas');
+    const ov=0.08, a=Math.max(0,k*0.5-ov), b=Math.min(1,k*0.5+0.5+ov);
+    const sx=longo?W*a:0, sy=longo?0:H*a, sw=longo?W*(b-a):W, sh=longo?H:H*(b-a);
+    cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,sw,sh);
+    out.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9)));}
+  return out;
+}
+async function lerFoto(file,g){
+  fotoEstado={fase:'lendo',dias:[],erro:'',ctl:new AbortController()};render();
+  try{
+    const lim=await SAMPLE.limits(); let imgs=await partes(file); imgs=imgs.slice(0,Math.max(1,lim.images.maxCount));
+    const prompt='As imagens são fotos de uma folha de papel preenchida à mão: "Controle Diário de Produção e Classificação de Ovos" (RQ.GP.08), de uma granja de matrizes, '+g.nome+'. A 1ª imagem é a folha inteira; as outras são as duas metades da mesma foto, em detalhe. A foto pode estar girada.\n'+
+    'Cada linha é um dia (coluna DIA MES, ex.: 19/11). Há linhas TOTAL amarelas: ignore-as. Os números em vermelho são porcentagens: ignore-os. Leia só as quantidades em azul.\n'+
+    'Colunas na ordem: produção diária, %, trincados, %, quebrados, %, defeituosos, %, super, %, pequenos, %, ovos descarte, %, lixados, %, lavados, %, ovos bons, %, enviados incubatório, %, cama total, %, mortalidade machos, mortalidade fêmeas, saldo de fêmeas existentes, saldo de machos existentes, GAD machos A, GAD machos B, GAD fêmeas.\n'+
+    'Responda só com um JSON assim: {"dias":[{"data":"DD/MM","prod":5108,"trincados":24,"quebrados":26,"defeituosos":10,"super":4,"pequenos":2,"descarte":4,"lixados":270,"lavados":71,"bonsFolha":4697,"enviadosFolha":5038,"cama":270,"mortM":0,"mortF":3,"saldoF":7708,"saldoM":647}]}.\n'+
+    'Um dia por linha preenchida, na ordem da folha. Traço ou vazio em mortalidade = 0. Se não der para ler um número com segurança, use null. Não invente valores.';
+    const r=await SAMPLE.json(prompt,{images:imgs,modelTier:'complex',signal:fotoEstado.ctl.signal});
+    const dias=(r&&Array.isArray(r.dias))?r.dias:[];
+    if(!dias.length) throw {code:'vazio'};
+    fotoEstado={fase:'conferir',dias:dias.map(d=>{const o={data:String(d.data||'')};COLS_FOTO.forEach(k=>{const v=d[k[0]];o[k[0]]=(v===null||v===undefined||v==='')?null:Number(v)});o.bonsFolha=d.bonsFolha==null?null:Number(d.bonsFolha);return o}),erro:''};
+  }catch(e){
+    const msg={cancelled:'Leitura parada.',not_granted:'O Claude não foi liberado para este app. Libere no aviso que aparece ao usar.',rate_limited:'Muitas leituras seguidas. Espere um pouco e tente de novo.',image_rejected:'Não consegui abrir essa foto. Tente outra.',invalid_json:'Não consegui entender a folha. Tente uma foto mais de perto e com mais luz.',vazio:'Não achei dias preenchidos na foto. Tente uma foto mais de perto e com mais luz.'}[e&&e.code]||'Não deu para ler agora. Tente de novo.';
+    fotoEstado={fase:e&&e.code==='cancelled'?'inicio':'erro',dias:[],erro:msg};
+  }
+  render();
+}
+function salvarFoto(g){
+  const ano=today.getFullYear(); let n=0;
+  fotoEstado.dias.forEach(d=>{if(d._sel===false)return;const m=/^(\d{1,2})\/(\d{1,2})/.exec(d.data||'');if(!m)return;
+    let y=ano; if(+m[2]>today.getMonth()+1+1) y=ano-1;
+    const data=y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+    let l=livroDe(g.id,data); if(!l){l={data,granja:S.granjaAtual,galpao:g.id};S.livros.push(l)}
+    COLS_FOTO.slice(0,12).forEach(k=>l[k[0]]=+d[k[0]]||0);
+    l.antF=(+d.saldoF||0)+(+d.mortF||0); l.antM=(+d.saldoM||0)+(+d.mortM||0); l.enviado=true; l.daFoto=true; n++;
+    if(data>=(S.livros.filter(x=>x.galpao===g.id&&x.enviado).map(x=>x.data).sort().pop()||'')){if(+d.saldoF)g.femeas=+d.saldoF;if(+d.saldoM)g.machos=+d.saldoM}
+  });
+  save(); fotoEstado={fase:'inicio',dias:[],erro:''}; livroAba='folha'; render(); toast(n+' dias salvos da foto');
+}
+
+// escala de folga
+function folgaDia(i){ // índice do funcionário -> dia da semana da folga (0=dom)
+  const n=S.escala.func.length; const offs=[1,2,3,4,5,6,0];
+  return offs[i%7];
+}
+function folgasDoDia(d){
+  const semana=Math.floor((d-new Date(2026,0,4))/604800000); // gira um dia por semana
+  return S.escala.func.filter((f,i)=>((folgaDia(i)+semana)%7+7)%7===d.getDay());
+}
+const COR_AV=['#1f6b52','#b8467a','#2f6fb3','#c77700','#6b4fa8','#8a5a2b','#0f7c8a','#a33b3b'];
+function vFolga(){
+  const fs=S.escala.func;
+  let h='<h1>Escala de folga</h1>';
+  if(folgaPessoa===null) folgaPessoa=0;
+  // próxima folga
+  let prox=null; for(let k=0;k<14;k++){const d=new Date(today);d.setDate(d.getDate()+k); if(folgasDoDia(d).includes(fs[folgaPessoa])){prox=d;break}}
+  h+='<div class="card"><h3>Quando é a minha folga?</h3><div class="seg" role="group" aria-label="Funcionário">'+fs.map((f,i)=>'<button data-pessoa="'+i+'" aria-pressed="'+(i===folgaPessoa)+'">'+f+'</button>').join('')+'</div>';
+  if(prox){const dd=Math.round((prox-today)/864e5);h+='<div class="me"><span class="av" style="width:56px;height:56px;font-size:1.4rem;background:'+COR_AV[folgaPessoa%8]+'">'+fs[folgaPessoa][0]+'</span><div><div class="bigday">'+(dd===0?'HOJE':dd===1?'Amanhã':prox.toLocaleDateString('pt-BR',{weekday:'long'}))+'</div><div class="muted">'+prox.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+(dd>1?' · daqui a '+dd+' dias':'')+'</div></div></div>'}
+  h+='</div>';
+  h+='<h2>Próximos 14 dias</h2><div class="week">';
+  for(let k=0;k<14;k++){
+    const d=new Date(today); d.setDate(d.getDate()+k);
+    const off=folgasDoDia(d), trab=fs.length-off.length, falta=trab<S.escala.minPorDia;
+    h+='<div class="day'+(k===0?' today':'')+'"><span class="d">'+d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+'<small>'+d.getDate()+'/'+(d.getMonth()+1)+'</small></span><span class="chips">'+
+      (off.length?off.map(f=>{const i=fs.indexOf(f);return '<span class="chip"><span class="av" style="background:'+COR_AV[i%8]+'">'+f[0]+'</span>'+f+'</span>'}).join(''):'<span class="muted">Todos trabalham</span>')+
+      (falta?'<span class="pill bad">Falta gente</span>':'')+'</span></div>';
+  }
+  h+='</div><p class="muted" style="font-size:.88rem">Regra de exemplo: '+S.escala.regra+' (uma folga por semana), o dia da folga anda um dia a cada semana para todos terem domingo. Mínimo de '+S.escala.minPorDia+' pessoas trabalhando por dia.</p>';
+  return h;
+}
+
+function vAjustes(){
+  const g=granja();
+  let h='<h1>Ajustes</h1><p class="muted">Só o gerente mexe aqui. Os avisos e as contas usam estes números.</p>';
+  h+='<div class="card"><h2>Entrega de ração</h2><div class="grid2">'+
+    fld('cfg-prazo','Dias até a 1ª entrega',S.config.prazoEntrega)+fld('cfg-inter','Dias entre a 1ª e a 2ª entrega',S.config.intervaloEntregas||3)+
+    fld('cfg-margem','Estoque de segurança (dias)',S.config.margem)+fld('cfg-cmin','Carga mínima de ração de macho (kg)',S.config.cargaMinM||2500)+fld('cfg-min','Mínimo de pessoas por dia',S.escala.minPorDia)+'</div></div>';
+  if(!g.ativa) h+='<div class="card"><h2>'+g.nome+'</h2><p class="muted">Granja de recria com '+g.nucleos.map(n=>n.nome).join(' e ')+'. Fica pronta para cadastrar depois que a São Brás estiver rodando.</p></div>';
+  if(g.ativa) h+='<div class="card"><h2>Consumo de ração</h2><div class="grid2">'+fld('cfg-gF','Fêmea (g por ave/dia)',S.config.gF)+fld('cfg-gM','Macho (g por ave/dia)',S.config.gM)+'</div></div>';
+  g.nucleos.forEach(n=>{
+    if(n.galpoes.length) h+='<div class="card"><h2>Aves por aviário</h2><div class="grid2">'+n.galpoes.map(gp=>fld('gp-'+gp.id+'-femeas',gp.nome+': fêmeas',gp.femeas)+fld('gp-'+gp.id+'-machos',gp.nome+': machos',gp.machos)+fld('gp-'+gp.id+'-gF',gp.nome+': g por fêmea/dia',gp.gF||S.config.gF)+fld('gp-'+gp.id+'-gM',gp.nome+': g por macho/dia',gp.gM||S.config.gM)).join('')+'</div></div>';
+    (n.grupos||[]).forEach(gr=>{h+='<div class="card"><h2>'+gr.nome+'</h2><p class="muted">Alimentam os aviários '+gr.galpoes.map(id=>(n.galpoes.find(x=>x.id===id)||{}).nome||id).map(t=>t.replace('Aviário ','')).join(' e ')+'</p><div class="grid2">'+
+      (n.silos||[]).filter(sl=>sl.grupo===gr.id).map(sl=>fld('sl-'+sl.id+'-cap','Silo '+sl.nome.toLowerCase()+': cabe (kg)',sl.cap)).join('')+'</div></div>'});
+  });
+  h+='<div class="card"><h2>Funcionários</h2><div class="field"><label for="cfg-func">Nomes separados por vírgula</label><input id="cfg-func" value="'+S.escala.func.join(', ')+'"></div></div>';
+  h+='<button class="primary" id="salvarAjustes">Salvar ajustes</button><button class="ghost" id="trocarAparelho">Trocar de quem é este celular</button>';
+  return h;
+}
+function fld(id,lab,v){return '<div class="field"><label for="'+id+'">'+lab+'</label><input id="'+id+'" type="number" inputmode="numeric" value="'+v+'"></div>'}
+
+// ---------- render e eventos ----------
+function render(){
+  const app=document.getElementById('app');
+  const V={inicio:vInicio,racao:vRacao,livro:vLivro,folga:vFolga,ajustes:vAjustes}[view];
+  app.innerHTML=APAR?header()+V():vAparelho();
+  document.getElementById('tabs').innerHTML=tabs.map(t=>'<button data-go="'+t[0]+'"'+(t[0]===view?' aria-current="page"':'')+'>'+t[2]+t[1]+'</button>').join('');
+}
+function updResumo(){const g=galpoes().find(x=>x.id===livroGalpao);const l=livroAtual(g.id);const r=document.getElementById('resumo');if(r)r.outerHTML=resumo(g,l)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.go){if(b.dataset.aba)racaoAba=b.dataset.aba;go(b.dataset.go);return}
+  if(b.dataset.raba){racaoAba=b.dataset.raba;nivelAberto=null;render();return}
+  if(b.dataset.chegou){const [t,v]=b.dataset.chegou.split(':');formR[t].chegou=v==='1';render();return}
+  if(b.dataset.salvarr){const t=b.dataset.salvarr,f=formR[t];if(f.chegou&&!(+f.kg>0)){toast('Digite quantos quilos chegaram');return}
+    const ant=estoqueAtual(t),rec=f.chegou?+f.kg:0,cons=f.cons!==''?+f.cons:Math.round(consumoDia(t));
+    regs(t).push({d:isoL(today),ant,rec,cons,atual:Math.max(0,ant+rec-cons),tipo:f.tipo,quem:f.quem});
+    formR[t]={chegou:null,kg:'',tipo:f.tipo,quem:f.quem,cons:''};save();render();toast('Ração de '+tipoTxt[t].toLowerCase()+' lançada');return}
+  if(b.dataset.desfazer){const t=b.dataset.desfazer,r=regHoje(t);if(r){formR[t]={chegou:r.rec>0,kg:r.rec||'',tipo:r.tipo,quem:r.quem||'',cons:r.cons};regs(t).splice(regs(t).indexOf(r),1);save();render()}return}
+  if(b.id==='marcarEnviado'){S.pedidosEnviados=S.pedidosEnviados||{};const k=semanaKey();S.pedidosEnviados[k]=!S.pedidosEnviados[k];save();render();toast(S.pedidosEnviados[k]?'Pedido marcado como enviado':'Desmarcado');return}
+  if(b.dataset.corrigir){const t=b.dataset.corrigir,olho=Math.round(allSilos().filter(s=>s.tipo===t).reduce((a,s)=>a+s.estoque,0)),ant=estoqueAtual(t);regs(t).push({d:isoL(today),ant,rec:0,cons:0,atual:olho,tipo:'Acerto',quem:'Conferência',aj:olho-ant});S.conferida=isoL(today);save();render();toast('Livro de '+tipoTxt[t].toLowerCase()+' corrigido pelo silo');return}
+  if(b.dataset.silo){nivelAberto=nivelAberto===b.dataset.silo?null:b.dataset.silo;render();return}
+  if(b.dataset.nivel&&nivelAberto){const s=allSilos().find(x=>x.id===nivelAberto);s.estoque=Math.round(s.cap*(+b.dataset.nivel));nivelAberto=null;S.conferida=isoL(today);save();render();toast('Nível salvo');return}
+  if(b.id==='salvarKg'&&nivelAberto){const s=allSilos().find(x=>x.id===nivelAberto);const v=+document.getElementById('kgSilo').value;s.estoque=Math.max(0,Math.min(s.cap,v||0));nivelAberto=null;S.conferida=isoL(today);save();render();toast('Nível salvo');return}
+  if(b.id==='copiar'){const t=document.getElementById('msgPedido');const ok=()=>toast('Mensagem copiada');const fb=()=>{t.select();toast('Texto selecionado. Toque em copiar')};try{navigator.clipboard.writeText(t.value).then(ok,fb)}catch(err){fb()}return}
+  if(b.dataset.galpao){livroGalpao=b.dataset.galpao;coletaForm=null;render();return}
+  if(b.dataset.laba){livroAba=b.dataset.laba;render();return}
+  if(b.id==='fotoParar'){fotoEstado.ctl&&fotoEstado.ctl.abort();return}
+  if(b.id==='fotoSalvar'){salvarFoto(galpoes().find(x=>x.id===livroGalpao));return}
+  if(b.dataset.sem){livroSemOff=Math.min(0,livroSemOff+(+b.dataset.sem));render();return}
+  if(b.dataset.novacoleta){coletaForm={i:-1,v:{}};render();scrollTo(0,0);return}
+  if(b.dataset.editcoleta){const l=livroAtual(livroGalpao);coletaForm={i:+b.dataset.editcoleta,v:Object.assign({},l.coletas[+b.dataset.editcoleta])};render();scrollTo(0,0);return}
+  if(b.dataset.cancelcoleta){coletaForm=null;render();return}
+  if(b.dataset.salvacoleta){const l=livroAtual(livroGalpao);l.coletas=l.coletas||[];if(coletaForm.i<0)l.coletas.push(coletaForm.v);else l.coletas[coletaForm.i]=coletaForm.v;l.romaneio=true;aplicaRom(l);coletaForm=null;save();render();toast('Coleta salva');return}
+  if(b.dataset.delcoleta){const l=livroAtual(livroGalpao);l.coletas.splice(coletaForm.i,1);aplicaRom(l);coletaForm=null;save();render();toast('Coleta apagada');return}
+  if(b.dataset.mbox){const [sx,i,d]=b.dataset.mbox.split(':');const l=livroAtual(livroGalpao);l.mortBox[sx][+i]=Math.max(0,(+l.mortBox[sx][+i]||0)+(+d));aplicaRom(l);save();render();return}
+  if((b.dataset.inc||b.dataset.dec||'').startsWith('c_')){const k=b.dataset.inc||b.dataset.dec,kk=k.slice(2);coletaForm.v[kk]=Math.max(0,(+coletaForm.v[kk]||0)+(b.dataset.inc?1:-1));document.getElementById('in-'+k).value=coletaForm.v[kk];return}
+  if(b.dataset.inc||b.dataset.dec){const k=b.dataset.inc||b.dataset.dec;const l=livroAtual(livroGalpao);l[k]=Math.max(0,(+l[k]||0)+(b.dataset.inc?1:-1));document.getElementById('in-'+k).value=l[k];save();updResumo();return}
+  if(b.id==='enviarLivro'){const l=livroAtual(livroGalpao);const c=calcDia(l);const g=galpoes().find(x=>x.id===livroGalpao);l.enviado=true;g.femeas=c.saldoF;g.machos=c.saldoM;save();render();toast('Livro lançado: '+fmt(c.p)+' ovos, '+fmt(c.bons)+' bons');return}
+  if(b.dataset.pessoa){folgaPessoa=+b.dataset.pessoa;render();return}
+  if(b.id==='salvarAjustes'){
+    const n=id=>+document.getElementById(id).value||0;
+    S.config.prazoEntrega=n('cfg-prazo');S.config.margem=n('cfg-margem');S.config.intervaloEntregas=n('cfg-inter');S.config.cargaMinM=n('cfg-cmin');S.escala.minPorDia=n('cfg-min');
+    granja().nucleos.forEach(nu=>nu.galpoes.forEach(gp=>{gp.femeas=n('gp-'+gp.id+'-femeas');gp.machos=n('gp-'+gp.id+'-machos');const eF=document.getElementById('gp-'+gp.id+'-gF');if(eF){gp.gF=+eF.value||undefined;gp.gM=+document.getElementById('gp-'+gp.id+'-gM').value||undefined}}));
+    allSilos().forEach(sl=>{const el=document.getElementById('sl-'+sl.id+'-cap'); if(el) sl.cap=+el.value||sl.cap});
+    if(document.getElementById('cfg-gF')){S.config.gF=n('cfg-gF');S.config.gM=n('cfg-gM')}
+    const f=document.getElementById('cfg-func').value.split(',').map(x=>x.trim()).filter(Boolean); if(f.length) S.escala.func=f;
+    folgaPessoa=0; save(); toast('Ajustes salvos'); render(); return}
+  if(b.id==='trocarAparelho'){APAR=null;try{localStorage.removeItem(APAR_KEY)}catch(e){}render();return}
+  if(b.dataset.aparelho){APAR={papel:b.dataset.aparelho,granja:S.granjaAtual};try{localStorage.setItem(APAR_KEY,JSON.stringify(APAR))}catch(e){}livroGalpao=APAR.papel==='todos'?null:APAR.papel;go(APAR.papel==='todos'?'inicio':'livro');return}
+  if(b.dataset.sync){syncAgora(true);return}
+});
+document.addEventListener('input',e=>{
+  const ds=e.target.dataset||{};
+  if(ds.rk||ds.rc){const t=ds.rk||ds.rc;if(ds.rk)formR[t].kg=e.target.value;else formR[t].cons=e.target.value;
+    const ant=estoqueAtual(t),rec=formR[t].chegou?(+formR[t].kg||0):0,cons=formR[t].cons!==''?+formR[t].cons:Math.round(consumoDia(t));
+    const el=document.getElementById('conta-'+t);if(el)el.innerHTML=conta(ant,rec,cons,Math.max(0,ant+rec-cons));return}
+  if(ds.rq){formR[ds.rq].quem=e.target.value;return}
+  if(ds.cf&&coletaForm){coletaForm.v[ds.cf]=e.target.value===''?'':+e.target.value;const el=document.getElementById('c-tot');if(el)el.textContent='= '+fmt((+coletaForm.v.cx||0)*CX+(+coletaForm.v.av||0))+' ovos bons';return}
+  if(ds.k&&ds.k.startsWith('c_')&&coletaForm){coletaForm.v[ds.k.slice(2)]=Math.max(0,+e.target.value||0);return}
+  const k=ds.k; if(!k) return;
+  const l=livroAtual(livroGalpao); l[k]=Math.max(0,+e.target.value||0); save(); updResumo();
+});
+document.addEventListener('change',e=>{if(e.target.id==='fotoInput'&&e.target.files&&e.target.files[0]){lerFoto(e.target.files[0],galpoes().find(x=>x.id===livroGalpao));return}
+  if(e.target.dataset&&e.target.dataset.fsel){fotoEstado.dias[+e.target.dataset.fsel]._sel=e.target.checked;return}
+  if(e.target.dataset&&e.target.dataset.fcell){const [i,k]=e.target.dataset.fcell.split(':');const v=e.target.value.trim();fotoEstado.dias[+i][k]=v===''?null:+v;render();return}if(e.target.dataset&&e.target.dataset.rt){formR[e.target.dataset.rt].tipo=e.target.value;return}if(e.target.dataset&&e.target.dataset.rk){render();return}if(e.target.id==='selGranja'){S.granjaAtual=e.target.value;livroGalpao=null;nivelAberto=null;save();render()}});
+S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});
+/* ===== Aparelho (de quem é este celular) ===== */
+const APAR_KEY='granjas-aparelho';
+let APAR=null; try{APAR=JSON.parse(localStorage.getItem(APAR_KEY))}catch(e){APAR=null}
+if(APAR&&APAR.granja) S.granjaAtual=APAR.granja;
+if(APAR&&APAR.papel!=='todos') livroGalpao=APAR.papel;
+function vAparelho(){
+  const gs=galpoes();
+  let h='<div class="top"><div class="farm"><span class="date">Primeira vez neste celular</span><b style="font-family:var(--f-display);font-size:1.25rem">'+granja().nome+'</b></div></div>';
+  h+='<h1>De quem é este celular?</h1><p class="muted">Escolha uma vez. O celular vai abrir sempre no lugar certo.</p>';
+  h+=gs.map(g=>bigBtnA(g.id,g.nome,'Celular do galpão',I.book,'var(--ok-soft)')).join('');
+  h+=bigBtnA('todos','Todos os aviários','Gerente: vê tudo e lança por qualquer aviário',I.home,'var(--yolk-soft)');
+  return h;
+}
+function bigBtnA(v,t,s,ico,bg){return '<button class="big-btn" data-aparelho="'+v+'"><span class="ico" style="background:'+bg+'">'+ico+'</span><span class="txt"><span class="t">'+t+'</span><span class="s">'+s+'</span></span></button>'}
+function painelGeral(){
+  if(!APAR||APAR.papel!=='todos'||!granja().ativa) return '';
+  const d=isoL(today);
+  let h='<div class="card"><h2>Hoje nos aviários</h2>';
+  galpoes().forEach(g=>{const l=livroDe(g.id,d), ok=l&&(l.enviado||(l.coletas&&l.coletas.length)), c=ok?calcDia(l):null;
+    h+='<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><b>'+g.nome+'</b>'+(ok?'<span class="num">'+fmt(c.p)+' ovos · '+fmt1(c.postura)+'%</span>':'<span class="pill bad">Ainda não lançou</span>')+'</div>'});
+  return h+'</div>';
+}
+
+/* ===== Sincronização com o banco (Supabase) ===== */
+const SB_URL='https://qbsxiwilfhykotnyxufb.supabase.co';
+const SB_KEY='sb_publishable_x1_qnyGKszlb-_92tcEvTw_AWIzAxwz';
+const SYNC_KEY='granjas-sync-v1';
+let SY=null; try{SY=JSON.parse(localStorage.getItem(SYNC_KEY))}catch(e){}
+SY=SY||{h:{},last:null,first:true};
+let syncEstado={ok:null,pend:0,quando:null,rodando:false,erro:''};
+function saveSY(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(SY))}catch(e){}}
+function canon(o){if(Array.isArray(o))return '['+o.map(canon).join(',')+']';
+  if(o&&typeof o==='object')return '{'+Object.keys(o).filter(k=>k[0]!=='_'&&o[k]!==undefined&&typeof o[k]!=='function').sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}';
+  return JSON.stringify(o===undefined?null:o)}
+function unidades(){const u={};
+  S.livros.forEach(l=>u['livro:'+l.granja+':'+l.galpao+':'+l.data]=l);
+  S.granjas.forEach(g=>g.nucleos.forEach(n=>{(n.galpoes||[]).forEach(x=>u['galpao:'+g.id+':'+x.id]=x);(n.silos||[]).forEach(x=>u['silo:'+g.id+':'+x.id]=x)}));
+  ['F','M'].forEach(t=>u['racao:'+t]=regs(t));
+  u['cfg']={config:S.config,escala:S.escala,pedidosEnviados:S.pedidosEnviados||{},conferida:S.conferida||null};
+  return u}
+function aplica(id,d){const p=id.split(':');
+  if(p[0]==='livro'){const i=S.livros.findIndex(l=>l.granja===p[1]&&l.galpao===p[2]&&l.data===p[3]);if(i>=0)S.livros[i]=d;else S.livros.push(d)}
+  else if(p[0]==='galpao'||p[0]==='silo'){const g=S.granjas.find(x=>x.id===p[1]);if(!g)return;g.nucleos.forEach(n=>{const o=((p[0]==='galpao'?n.galpoes:n.silos)||[]).find(x=>x.id===p[2]);if(o){Object.keys(o).forEach(k=>{if(k[0]!=='_')delete o[k]});Object.assign(o,d)}})}
+  else if(p[0]==='racao'){S.racao=S.racao||{F:[],M:[]};S.racao[p[1]]=d}
+  else if(id==='cfg'){Object.assign(S,d)}}
+function hdr(x){return Object.assign({apikey:SB_KEY},x||{})}
+function pendentes(){const u=unidades();return Object.keys(u).filter(id=>SY.h[id]!==canon(u[id]))}
+async function pull(){
+  let q='';
+  if(SY.last){const t=new Date(new Date(SY.last).getTime()-120000).toISOString();q='&atualizado=gt.'+encodeURIComponent(t)}
+  const r=await fetch(SB_URL+'/rest/v1/registros?select=id,dados,atualizado&order=atualizado.asc&limit=5000'+q,{headers:hdr(),cache:'no-store'});
+  if(!r.ok) throw new Error('baixar '+r.status);
+  const rows=await r.json(), u=unidades(); let mudou=false;
+  rows.forEach(row=>{const loc=u[row.id], locH=loc!==undefined?canon(loc):null, remH=canon(row.dados);
+    const pend=!SY.first&&loc!==undefined&&SY.h[row.id]!==undefined&&SY.h[row.id]!==locH;
+    if(!pend){if(locH!==remH){aplica(row.id,row.dados);mudou=true}SY.h[row.id]=remH}
+    if(!SY.last||row.atualizado>SY.last) SY.last=row.atualizado});
+  SY.first=false; saveSY(); if(mudou){S.livros.forEach(l=>{if(l.coletas)aplicaRom(l)});saveLocal()} return mudou}
+async function push(){
+  if(SY.first) return; const u=unidades(), rows=[];
+  for(const id in u){const h=canon(u[id]); if(SY.h[id]!==h) rows.push({id,dados:JSON.parse(h)})}
+  for(let i=0;i<rows.length;i+=200){const lote=rows.slice(i,i+200);
+    const r=await fetch(SB_URL+'/rest/v1/registros?on_conflict=id',{method:'POST',headers:hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(lote)});
+    if(!r.ok) throw new Error('enviar '+r.status+' '+(await r.text()).slice(0,120));
+    lote.forEach(x=>SY.h[x.id]=canon(x.dados)); saveSY()}}
+let syncTimer=null;
+function agendaSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(false),1500)}
+async function syncAgora(avisar){
+  if(syncEstado.rodando) return; syncEstado.rodando=true;
+  let mudou=false;
+  try{ if(SY.first) mudou=await pull(); await push(); mudou=(await pull())||mudou;
+    syncEstado.ok=true; syncEstado.erro=''; syncEstado.quando=new Date();
+    if(avisar) toast('Tudo enviado e atualizado');
+  }catch(e){syncEstado.ok=false; syncEstado.erro=String(e&&e.message||e); if(avisar) toast('Sem internet agora. Fica guardado no celular.')}
+  syncEstado.rodando=false; syncEstado.pend=pendentes().length;
+  const box=document.getElementById('syncBox');
+  if(mudou&&!coletaForm&&!document.activeElement.matches('input,textarea,select')) render(); else if(box) box.outerHTML=syncBox();
+}
+function syncBox(){
+  const e=syncEstado, pend=e.pend;
+  let cls='ok', txt='Tudo enviado.';
+  if(e.ok===null){cls='warn';txt='Conectando...'}
+  else if(!e.ok){cls='warn';txt='Sem internet. '+(pend?pend+' lançamento(s) guardado(s) no celular. Vai enviar sozinho quando voltar.':'Os dados estão guardados no celular.')}
+  else if(pend){cls='warn';txt='Enviando '+pend+' lançamento(s)...'}
+  else if(e.quando) txt='Tudo enviado. Atualizado às '+e.quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
+  return '<button id="syncBox" data-sync="1" class="alert '+cls+'" style="width:100%;text-align:left;font-size:.9rem">'+I.silo+'<span>'+txt+'</span></button>';
+}
+setInterval(()=>syncAgora(false),60000);
+addEventListener('online',()=>syncAgora(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAgora(false)});
+syncAgora(false);
+render();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
