@@ -468,8 +468,9 @@ function calcDia(l){
   return {p,enviados,bons,saldoF,saldoM,postura:saldoF>0?p/saldoF*100:0,pc:v=>p?v/p*100:0};
 }
 function livroDe(gid,d){return S.livros.find(x=>x.data===d&&x.galpao===gid&&x.granja===S.granjaAtual)}
+let diaLivro=null;
 function livroAtual(gid){
-  const d=isoL(today); let l=livroDe(gid,d);
+  const d=diaLivro||isoL(today); let l=livroDe(gid,d);
   if(!l){const g=galpoes().find(x=>x.id===gid);
     l={data:d,granja:S.granjaAtual,galpao:gid,enviado:false,antF:g.femeas,antM:g.machos};
     CAMPOS_OVO.concat(CAMPOS_AVE).forEach(c=>l[c[0]]=0); S.livros.push(l)}
@@ -482,7 +483,7 @@ function vLivro(){
   if(!livroGalpao||!gs.some(g=>g.id===livroGalpao)) livroGalpao=gs[0].id;
   const g=gs.find(x=>x.id===livroGalpao);
   let h='<h1>Livro do dia</h1><div class="seg" role="group" aria-label="Aviário">'+gs.map(x=>'<button data-galpao="'+x.id+'" aria-pressed="'+(x.id===g.id)+'">'+x.nome+'</button>').join('')+'</div>';
-  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio de hoje'],['folha','Folha para copiar']].concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
+  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio'],['folha','Folha para copiar']].concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
   if(livroAba==='folha') return h+folhaSemana(g);
   if(livroAba==='foto') return h+vFoto(g);
   return h+vRomaneio(g);
@@ -559,7 +560,10 @@ function vRomaneio(g){
   const t=somaRom(l);
   let h='';
   if(coletaForm) return h+formColeta(g,l);
-  h+='<div class="card"><div class="total"><span><b>Romaneio de hoje</b><br><span class="muted" style="font-size:.85rem">'+g.nome+' · '+l.coletas.length+' coleta(s)</span></span><span class="n num">'+fmt(t.total)+'</span></div>';
+  const dl=diaLivro||isoL(today), ehHoje=dl===isoL(today);
+  h+='<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="ghost" data-diarom="-1" aria-label="Dia anterior" style="padding:6px 14px">←</button><b>'+(ehHoje?'Hoje, ':'')+dLocal(dl).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'</b><button class="ghost" data-diarom="1" aria-label="Dia seguinte" style="padding:6px 14px"'+(ehHoje?' disabled':'')+'>→</button></div>';
+  if(!ehHoje) h+='<div class="alert warn" style="font-size:.9rem">'+I.book+'<span>Você está corrigindo o romaneio de outro dia. <button class="ghost" data-diarom="0" style="padding:2px 10px">Voltar para hoje</button></span></div>';
+  h+='<div class="card"><div class="total"><span><b>Romaneio</b><br><span class="muted" style="font-size:.85rem">'+g.nome+' · '+l.coletas.length+' coleta(s)</span></span><span class="n num">'+fmt(t.total)+'</span></div>';
   h+='<button class="primary" data-novacoleta="1">+ Lançar '+(l.coletas.length+1)+'ª coleta</button>';
   if(l.coletas.length){
     const nC=l.coletas.length;
@@ -749,6 +753,7 @@ document.addEventListener('click',e=>{
   if(b.id==='salvarKg'&&nivelAberto){const s=allSilos().find(x=>x.id===nivelAberto);const v=+document.getElementById('kgSilo').value;s.estoque=Math.max(0,Math.min(s.cap,v||0));nivelAberto=null;S.conferida=isoL(today);save();render();toast('Nível salvo');return}
   if(b.id==='copiar'){const t=document.getElementById('msgPedido');const ok=()=>toast('Mensagem copiada');const fb=()=>{t.select();toast('Texto selecionado. Toque em copiar')};try{navigator.clipboard.writeText(t.value).then(ok,fb)}catch(err){fb()}return}
   if(b.dataset.galpao){livroGalpao=b.dataset.galpao;coletaForm=null;render();return}
+  if(b.dataset.diarom!==undefined){const k=+b.dataset.diarom;if(k===0)diaLivro=null;else{const d=dLocal(diaLivro||isoL(today));d.setDate(d.getDate()+k);diaLivro=d>=today?null:isoL(d)}coletaForm=null;render();return}
   if(b.dataset.laba){livroAba=b.dataset.laba;render();return}
   if(b.id==='fotoParar'){fotoEstado.ctl&&fotoEstado.ctl.abort();return}
   if(b.id==='fotoSalvar'){salvarFoto(galpoes().find(x=>x.id===livroGalpao));return}
@@ -761,7 +766,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.mbox){const [sx,i,d]=b.dataset.mbox.split(':');const l=livroAtual(livroGalpao);l.mortBox[sx][+i]=Math.max(0,(+l.mortBox[sx][+i]||0)+(+d));aplicaRom(l);save();render();return}
   if((b.dataset.inc||b.dataset.dec||'').startsWith('c_')){const k=b.dataset.inc||b.dataset.dec,kk=k.slice(2);coletaForm.v[kk]=Math.max(0,(+coletaForm.v[kk]||0)+(b.dataset.inc?1:-1));document.getElementById('in-'+k).value=coletaForm.v[kk];return}
   if(b.dataset.inc||b.dataset.dec){const k=b.dataset.inc||b.dataset.dec;const l=livroAtual(livroGalpao);l[k]=Math.max(0,(+l[k]||0)+(b.dataset.inc?1:-1));document.getElementById('in-'+k).value=l[k];save();updResumo();return}
-  if(b.id==='enviarLivro'){const l=livroAtual(livroGalpao);const c=calcDia(l);const g=galpoes().find(x=>x.id===livroGalpao);l.enviado=true;g.femeas=c.saldoF;g.machos=c.saldoM;save();render();toast('Livro lançado: '+fmt(c.p)+' ovos, '+fmt(c.bons)+' bons');return}
+  if(b.id==='enviarLivro'){const l=livroAtual(livroGalpao);const c=calcDia(l);const g=galpoes().find(x=>x.id===livroGalpao);l.enviado=true;if(!S.livros.some(x=>x.granja===l.granja&&x.galpao===l.galpao&&x.data>l.data&&x.enviado)){g.femeas=c.saldoF;g.machos=c.saldoM}save();render();toast('Livro lançado: '+fmt(c.p)+' ovos, '+fmt(c.bons)+' bons');return}
   if(b.dataset.pessoa){folgaPessoa=+b.dataset.pessoa;render();return}
   if(b.id==='salvarAjustes'){
     const n=id=>+document.getElementById(id).value||0;
