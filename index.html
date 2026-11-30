@@ -577,6 +577,7 @@ function vRomaneio(g){
   }
   h+='</div>';
   // mortalidade por box
+  h+='<div class="card"><h2>Coletas de cama</h2><p class="muted" style="font-size:.88rem">Ovos pegos no chão em cada passada. Digite os números separados por espaço (ex.: 60 30 30).</p><div class="field"><label for="camaCol">Coletas de cama</label><input id="camaCol" inputmode="numeric" value="'+((l.camaCol||[]).join(' '))+'"></div><p class="muted">Total: <b class="num" id="camaTot">'+fmt((l.camaCol||[]).reduce((a,v)=>a+(+v||0),0))+'</b></p></div>';
   h+='<div class="card"><h2>Mortalidade por box</h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Box</th><th>Fêmea</th><th>Macho</th></tr></thead><tbody>'+
     [...Array(8)].map((_,i)=>'<tr><td>Box '+(i+1)+'</td>'+['F','M'].map(s=>'<td><span class="row" style="gap:4px;justify-content:flex-end;flex-wrap:nowrap"><button class="ghost" style="padding:2px 10px" data-mbox="'+s+':'+i+':-1" aria-label="Menos">−</button><b class="num" style="min-width:18px;text-align:center">'+(l.mortBox[s][i]||0)+'</b><button class="ghost" style="padding:2px 10px" data-mbox="'+s+':'+i+':1" aria-label="Mais">+</button></span></td>').join('')+'</tr>').join('')+
     '<tr class="tot"><td>Total</td><td>'+l.mortF+'</td><td>'+l.mortM+'</td></tr></tbody></table></div></div>';
@@ -776,6 +777,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const ds=e.target.dataset||{};
+  if(e.target.id==='camaCol'){const l=livroAtual(livroGalpao);const v=e.target.value.split(/[^0-9]+/).filter(x=>x).map(Number);l.camaCol=v.length?v:undefined;if(!v.length)delete l.camaCol;aplicaRom(l);save();const t=document.getElementById('camaTot');if(t)t.textContent=fmt(v.reduce((a,x)=>a+x,0));return}
   if(ds.rk||ds.rc){const t=ds.rk||ds.rc;if(ds.rk)formR[t].kg=e.target.value;else formR[t].cons=e.target.value;
     const ant=estoqueAtual(t),rec=formR[t].chegou?(+formR[t].kg||0):0,cons=formR[t].cons!==''?+formR[t].cons:Math.round(consumoDia(t));
     const el=document.getElementById('conta-'+t);if(el)el.innerHTML=conta(ant,rec,cons,Math.max(0,ant+rec-cons));return}
