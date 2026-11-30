@@ -483,7 +483,7 @@ function vLivro(){
   if(!livroGalpao||!gs.some(g=>g.id===livroGalpao)) livroGalpao=gs[0].id;
   const g=gs.find(x=>x.id===livroGalpao);
   let h='<h1>Livro do dia</h1><div class="seg" role="group" aria-label="Aviário">'+gs.map(x=>'<button data-galpao="'+x.id+'" aria-pressed="'+(x.id===g.id)+'">'+x.nome+'</button>').join('')+'</div>';
-  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio'],['rfoto','Foto'],['folha','Folha']].concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
+  h+='<div class="seg" role="group" aria-label="Parte do livro">'+[['hoje','Romaneio']].concat(FOTO_ATIVA?[['rfoto','Foto']]:[]).concat([['folha','Folha para copiar']]).concat(SAMPLE?[['foto','Ler foto']]:[]).map(a=>'<button data-laba="'+a[0]+'" aria-pressed="'+(livroAba===a[0])+'">'+a[1]+'</button>').join('')+'</div>';
   if(livroAba==='folha') return h+folhaSemana(g);
   if(livroAba==='foto') return h+vFoto(g);
   if(livroAba==='rfoto') return h+vRomFoto();
@@ -892,6 +892,7 @@ function syncBox(){
 }
 /* ===== Foto do romaneio (lida pelo Claude na função do Supabase) ===== */
 const FUNC_URL=SB_URL+'/functions/v1/ler-romaneio';
+const FOTO_ATIVA=false; // ligar quando a função ler-romaneio estiver configurada no Supabase
 const COD_KEY='granjas-foto-codigo';
 let RF=[]; // {id,nome,estado,leitura,galpao,data,erro}
 function codigoFoto(){try{return localStorage.getItem(COD_KEY)||''}catch(e){return ''}}
